@@ -59,6 +59,10 @@
     {
       "Name": "FT2C",
       "Mode": "w"
+    },
+    {
+      "Name": "DTST",
+      "Mode": "rw"
     }
   ],
   "FanRegisterPartialMatch": [

@@ -73,6 +73,10 @@ RULES = {
           "Mode": "w",
           "WritePriority": 100
       },
+      {
+          "Name": "DTST",
+          "Mode": "rw"
+      },
   ],
 
   "FanRegisterPartialMatch": [

@@ -67,6 +67,10 @@
       "Name": "FT2C",
       "Mode": "w",
       "WritePriority": 100
+    },
+    {
+      "Name": "DTST",
+      "Mode": "rw"
     }
   ],
   "FanRegisterPartialMatch": [
