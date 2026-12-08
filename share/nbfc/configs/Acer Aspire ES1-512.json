@@ -8,8 +8,8 @@
       "Comment": "Register: DTST",
       "ReadRegister": 168,
       "WriteRegister": 168,
-      "MinSpeedValue": 0,
-      "MaxSpeedValue": 100
+      "MinSpeedValue": 40,
+      "MaxSpeedValue": 70
     }
   ]
 }
