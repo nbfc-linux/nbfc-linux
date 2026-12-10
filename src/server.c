@@ -47,6 +47,7 @@ static nfds_t             Server_PollFDSize = 0;
  * {"Command": "set-fan-speed", "Fan": <NUMBER>, "Speed": "auto"}
  */
 static Error Server_Command_Set_Fan(int socket, const nx_json* json) {
+  Error e;
   array_size_t fan = (array_size_t) -1;
   float speed = -2.0f;
   const array_size_t fancount = Service_ModelConfig.FanConfigurations.size;
@@ -93,11 +94,15 @@ static Error Server_Command_Set_Fan(int socket, const nx_json* json) {
     if (fan == (array_size_t) -1 || fan == i) {
       if (speed == -1.0f)
         Fan_SetAutoSpeed(&Service_Fans.data[i].Fan);
-      else
-        Fan_SetFixedSpeed(&Service_Fans.data[i].Fan, speed);
+      else {
+        e = Fan_SetFixedSpeed(&Service_Fans.data[i].Fan, speed);
+        e_warn();
+      }
 
-      if (Service_ShouldControlFans())
-        Fan_ECFlush(&Service_Fans.data[i].Fan);
+      if (Service_ShouldControlFans()) {
+        e = Fan_ECFlush(&Service_Fans.data[i].Fan);
+        e_warn();
+      }
     }
   }
 

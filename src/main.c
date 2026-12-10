@@ -244,6 +244,7 @@ int main(int argc, char* const argv[])
         Log_Error("We tried %d times, exiting now...", failures);
         return NBFC_EXIT_FAILURE;
       }
+      e_warn();
       sleep_ms(10);
       continue;
     }
