@@ -1,5 +1,42 @@
 # Changelog
 
+## nbfc-linux-0.5.5 (2026-12-10)
+
+- Added `ec_probe probe` command: Write values periodically to an EC register.
+  Can read and report other registers during the probe.
+
+- Added `ec_probe lua` command for executing Lua files.
+
+- Added `nbfc acpi-dump env` command.
+  Prints sourceable environment variables for EC registers.
+
+- Added `OnSuspend`/`OnResume` to `RegisterWriteConfigurations`.
+  Added hook files for systemd, pm-utils and elogind to signal suspend and
+  resume to the service.
+
+- Lua:
+  - Added `sensors_get_temperature()` function
+  - Allow loading Lua package lib to access third-party modules like `posix`
+
+- Added `-t|--threshold=PERCENT` option to `nbfc config --recommend`.
+  Sets the similarity threshold.
+
+- `nbfc_service` now uses systemd-journald stderr logging if available.
+
+- Removed the limits for `/sys/class/hwmon[0-9]+` files.
+  They are now detected dynamically, so hardware with any hwmon numbers
+  works now.
+
+- Hardening / Refactoring / Improvements
+
+- More error logging
+
+- Updated config rating rules
+
+- Updated shell completions
+
+- New model configuration files:
+
 ## nbfc-linux-0.5.4 (2026-10-10)
 
 - Increased numerical limits for `/sys/class/hwmon[0-9]+` files
