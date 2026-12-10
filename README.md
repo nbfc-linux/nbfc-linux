@@ -35,7 +35,7 @@ Comparison of NBFC C# and NBFC Linux
 |Portability                      | Crossplatform                         | Linux                                       |
 |Runtime                          | Mono                                  | Native                                      |
 |Memory Consumption (ps\_mem)     | ~50MB                                 | ~230KB                                      |
-|Model Configuration Files        | [XML](https://github.com/hirschmann/nbfc/tree/master/Configs) (210 files) | [JSON](share/nbfc/configs) (312 files) |
+|Model Configuration Files        | [XML](https://github.com/hirschmann/nbfc/tree/master/Configs) (210 files) | [JSON](share/nbfc/configs) (322 files) |
 |Model Compatibility Database     | No                                    | [Yes](share/nbfc/model_support.json)        |
 |Fan Control Rights               | Any user                              | Any user                                    |
 |Service Control Rights           | Any user                              | Only root                                   |
@@ -54,17 +54,18 @@ Installation
 
 | Operating System      | Download                       | Command                                        |
 |-----------------------|--------------------------------|-------------------------------------------------
-| Arch Linux            | [0.5.4](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.4/arch-linux-nbfc-linux-git-0.5.4-1-x86_64.pkg.tar.zst)       | `sudo pacman -U ./arch-linux-nbfc-linux-git-0.5.4-1-x86_64.pkg.tar.zst`         |
-| Debian Trixie         | [0.5.4](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.4/debian-trixie-nbfc-linux_0.5.4_amd64.deb)   | `sudo apt install ./debian-trixie-nbfc-linux_0.5.4_amd64.deb`   |
-| Debian Bookworm       | [0.5.4](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.4/debian-bookworm-nbfc-linux_0.5.4_amd64.deb) | `sudo apt install ./debian-bookworm-nbfc-linux_0.5.4_amd64.deb` |
-| Ubuntu Resolute       | [0.5.4](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.4/ubuntu-resolute-nbfc-linux_0.5.4_amd64.deb) | `sudo apt install ./ubuntu-resolute-nbfc-linux_0.5.4_amd64.deb` |
-| Ubuntu Noble          | [0.5.4](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.4/ubuntu-noble-nbfc-linux_0.5.4_amd64.deb)    | `sudo apt install ./ubuntu-noble-nbfc-linux_0.5.4_amd64.deb`    |
-| Ubuntu Jammy          | [0.5.4](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.4/ubuntu-jammy-nbfc-linux_0.5.4_amd64.deb)    | `sudo apt install ./ubuntu-jammy-nbfc-linux_0.5.4_amd64.deb`    |
-| Linux Mint 22         | [0.5.4](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.4/linux-mint-22-nbfc-linux_0.5.4_amd64.deb)   | `sudo apt install ./linux-mint-22-nbfc-linux_0.5.4_amd64.deb`   |
-| Linux Mint 21         | [0.5.4](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.4/linux-mint-21-nbfc-linux_0.5.4_amd64.deb)   | `sudo apt install ./linux-mint-21-nbfc-linux_0.5.4_amd64.deb`   |
-| Fedora 44             | [0.5.4](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.4/fedora-44-nbfc-linux-0.5.4-1.x86_64.rpm)       | `sudo dnf install ./fedora-44-nbfc-linux-0.5.4-1.x86_64.rpm`       |
-| Fedora 43             | [0.5.4](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.4/fedora-43-nbfc-linux-0.5.4-1.x86_64.rpm)       | `sudo dnf install ./fedora-43-nbfc-linux-0.5.4-1.x86_64.rpm`       |
-| OpenSuse (Tumbleweed) | [0.5.4](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.4/opensuse-nbfc-linux-0.5.4-1.x86_64.rpm)        | `sudo zypper install ./opensuse-nbfc-linux-0.5.4-1.x86_64.rpm`     |
+| Arch Linux            | [0.5.5](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.5/arch-linux-nbfc-linux-git-0.5.5-1-x86_64.pkg.tar.zst)       | `sudo pacman -U ./arch-linux-nbfc-linux-git-0.5.5-1-x86_64.pkg.tar.zst`         |
+| Debian Trixie         | [0.5.5](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.5/debian-trixie-nbfc-linux_0.5.5_amd64.deb)   | `sudo apt install ./debian-trixie-nbfc-linux_0.5.5_amd64.deb`   |
+| Debian Bookworm       | [0.5.5](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.5/debian-bookworm-nbfc-linux_0.5.5_amd64.deb) | `sudo apt install ./debian-bookworm-nbfc-linux_0.5.5_amd64.deb` |
+| Ubuntu Resolute       | [0.5.5](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.5/ubuntu-resolute-nbfc-linux_0.5.5_amd64.deb) | `sudo apt install ./ubuntu-resolute-nbfc-linux_0.5.5_amd64.deb` |
+| Ubuntu Noble          | [0.5.5](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.5/ubuntu-noble-nbfc-linux_0.5.5_amd64.deb)    | `sudo apt install ./ubuntu-noble-nbfc-linux_0.5.5_amd64.deb`    |
+| Ubuntu Jammy          | [0.5.5](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.5/ubuntu-jammy-nbfc-linux_0.5.5_amd64.deb)    | `sudo apt install ./ubuntu-jammy-nbfc-linux_0.5.5_amd64.deb`    |
+| Linux Mint 22 (Wilma)  | [0.5.5](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.5/linux-mint-22-nbfc-linux_0.5.5_amd64.deb)   | `sudo apt install ./linux-mint-22-nbfc-linux_0.5.5_amd64.deb`   |
+| Linux Mint 21 (Vanessa)| [0.5.5](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.5/linux-mint-21-nbfc-linux_0.5.5_amd64.deb)   | `sudo apt install ./linux-mint-21-nbfc-linux_0.5.5_amd64.deb`   |
+| Fedora 45              | [0.5.5](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.5/fedora-45-nbfc-linux-0.5.5-1.x86_64.rpm)       | `sudo dnf install ./fedora-45-nbfc-linux-0.5.5-1.x86_64.rpm`       |
+| Fedora 44              | [0.5.5](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.5/fedora-44-nbfc-linux-0.5.5-1.x86_64.rpm)       | `sudo dnf install ./fedora-44-nbfc-linux-0.5.5-1.x86_64.rpm`       |
+| Fedora 43              | [0.5.5](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.5/fedora-43-nbfc-linux-0.5.5-1.x86_64.rpm)       | `sudo dnf install ./fedora-43-nbfc-linux-0.5.5-1.x86_64.rpm`       |
+| OpenSuse (Tumbleweed) | [0.5.5](https://github.com/nbfc-linux/nbfc-linux/releases/download/0.5.5/opensuse-nbfc-linux-0.5.5-1.x86_64.rpm)        | `sudo zypper install ./opensuse-nbfc-linux-0.5.5-1.x86_64.rpm`     |
 
 ### Alternative Installation Methods
 
@@ -80,7 +81,7 @@ Installation
   - ensure, that podman is installed
     - docker should work also, but is currently not tested
   - edit [pkgbuilds/rpm/nbfc-linux.spec](./pkgbuilds/rpm/nbfc-linux.spec) and
-    - set wanted Version (e.g. 0.5.4)
+    - set wanted Version (e.g. 0.5.5)
     - set wanted Releasenumber (e.g. 1%{?dist} or 2%{?dist})
   - `./pkgbuilds/rpm/buildNBFC-LINUX`
   - the resulting rpm can be found in [pkgbuilds directory](./pkgbuilds/)

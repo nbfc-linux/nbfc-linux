@@ -60,10 +60,11 @@ Installation
 | Ubuntu Resolute       | [%TAG%](%UBUNTU_RESOLUTE_URL%) | `sudo apt install ./%UBUNTU_RESOLUTE_PACKAGE%` |
 | Ubuntu Noble          | [%TAG%](%UBUNTU_NOBLE_URL%)    | `sudo apt install ./%UBUNTU_NOBLE_PACKAGE%`    |
 | Ubuntu Jammy          | [%TAG%](%UBUNTU_JAMMY_URL%)    | `sudo apt install ./%UBUNTU_JAMMY_PACKAGE%`    |
-| Linux Mint 22         | [%TAG%](%LINUX_MINT_22_URL%)   | `sudo apt install ./%LINUX_MINT_22_PACKAGE%`   |
-| Linux Mint 21         | [%TAG%](%LINUX_MINT_21_URL%)   | `sudo apt install ./%LINUX_MINT_21_PACKAGE%`   |
-| Fedora 44             | [%TAG%](%FEDORA_44_URL%)       | `sudo dnf install ./%FEDORA_44_PACKAGE%`       |
-| Fedora 43             | [%TAG%](%FEDORA_43_URL%)       | `sudo dnf install ./%FEDORA_43_PACKAGE%`       |
+| Linux Mint 22 (Wilma)  | [%TAG%](%LINUX_MINT_22_URL%)   | `sudo apt install ./%LINUX_MINT_22_PACKAGE%`   |
+| Linux Mint 21 (Vanessa)| [%TAG%](%LINUX_MINT_21_URL%)   | `sudo apt install ./%LINUX_MINT_21_PACKAGE%`   |
+| Fedora 45              | [%TAG%](%FEDORA_45_URL%)       | `sudo dnf install ./%FEDORA_45_PACKAGE%`       |
+| Fedora 44              | [%TAG%](%FEDORA_44_URL%)       | `sudo dnf install ./%FEDORA_44_PACKAGE%`       |
+| Fedora 43              | [%TAG%](%FEDORA_43_URL%)       | `sudo dnf install ./%FEDORA_43_PACKAGE%`       |
 | OpenSuse (Tumbleweed) | [%TAG%](%OPENSUSE_URL%)        | `sudo zypper install ./%OPENSUSE_PACKAGE%`     |
 
 ### Alternative Installation Methods
