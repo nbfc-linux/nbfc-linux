@@ -222,7 +222,7 @@ Error FS_Sensors_Init(bool use_gpu) {
       const array_size_t idx = FS_Sensors_Sources.size;
       array_realloc(FS_TemperatureSource, FS_Sensors_Sources, (idx + 1));
       FS_Sensors_Sources.data[idx].name = Mem_Strdup("nvidia-ml");
-      FS_Sensors_Sources.data[idx].file = Mem_Strdup("none");
+      FS_Sensors_Sources.data[idx].file = Mem_Strdup("internal");
       FS_Sensors_Sources.data[idx].multiplier = 1;
       FS_Sensors_Sources.data[idx].type = FS_TemperatureSource_Nvidia;
       FS_Sensors_Sources.size = idx + 1;
