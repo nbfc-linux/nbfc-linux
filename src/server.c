@@ -112,7 +112,7 @@ static Error Server_Command_Set_Fan(int socket, const nx_json* json) {
   nx_json *o = create_json_object(NULL, &root);
   create_json_string("Status", o, "OK");
 
-  Error e = Protocol_SendJson(socket, o);
+  e = Protocol_SendJson(socket, o);
   nx_json_free(o);
   return e;
 }

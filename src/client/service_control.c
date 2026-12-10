@@ -199,7 +199,7 @@ void Service_LoadAllConfigFiles(ServiceConfig* service_config, ModelConfig* mode
 int Service_Start(bool read_only) {
   pid_t pid = Service_GetPID();
   if (pid != -1) {
-    Log_Info("Service already running (pid: %d)", pid);
+    Log_Info("Service already running (pid: %d, pidfile: %s)", pid, NBFC_PID_FILE);
     return NBFC_EXIT_SUCCESS;
   }
 
