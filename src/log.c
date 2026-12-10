@@ -104,10 +104,10 @@ void Log_Log(LogLevel level, const char* fmt, ...) {
 #if ENABLE_SYSLOG
   if (Log_UseSyslog) {
     switch (level) {
-      case LogLevel_Error: syslog(LOG_ERR,     "%s", buf); goto cleanup;
-      case LogLevel_Warn:  syslog(LOG_WARNING, "%s", buf); goto cleanup;
-      case LogLevel_Info:  syslog(LOG_INFO,    "%s", buf); goto cleanup;
-      case LogLevel_Debug: syslog(LOG_DEBUG,   "%s", buf); goto cleanup;
+      case LogLevel_Error: syslog(LOG_ERR,     "%s", buf); break;
+      case LogLevel_Warn:  syslog(LOG_WARNING, "%s", buf); break;
+      case LogLevel_Info:  syslog(LOG_INFO,    "%s", buf); break;
+      case LogLevel_Debug: syslog(LOG_DEBUG,   "%s", buf); break;
       default: break;
     }
   }

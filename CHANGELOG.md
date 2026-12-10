@@ -1,5 +1,9 @@
 # Changelog
 
+## nbfc-linux-0.5.6 (2026-12-10)
+
+- Keep logging errors to STDERR with `nbfc_service -f`
+
 ## nbfc-linux-0.5.5 (2026-12-10)
 
 - Added `ec_probe probe` command: Write values periodically to an EC register.
