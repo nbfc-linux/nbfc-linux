@@ -77,6 +77,14 @@ RULES = {
           "Name": "DTST",
           "Mode": "rw"
       },
+      {
+          "Name": "SRP1",
+          "Mode": "w"
+      },
+      {
+          "Name": "SRP2",
+          "Mode": "w"
+      }
   ],
 
   "FanRegisterPartialMatch": [
@@ -89,7 +97,8 @@ RULES = {
       "TEMP",
       "CRZN",
       "FSH1",
-      "FASO"
+      "FASO",
+      "OMCC"
   ],
 
   "RegisterWritePartialMatch": [
