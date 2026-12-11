@@ -23,23 +23,14 @@ jobs:
 
       - name: SSH for AUR
         run: |
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          echo "${{ secrets.AUR_SSH_PRIVATE_KEY }}" > ~/.ssh/id_aur
-          chmod 600 ~/.ssh/id_aur
-          ssh-keyscan aur.archlinux.org >> ~/.ssh/known_hosts
-          printf 'Host aur.archlinux.org\n  User aur\n  IdentityFile ~/.ssh/id_aur\n  IdentitiesOnly yes\n  StrictHostKeyChecking accept-new\n' > ~/.ssh/config
-          chmod 600 ~/.ssh/config
-
-      - name: SSH debug (temporary)
-        run: |
-          set +e
-          echo "HOME=$HOME user=$(id -un)"
-          ls -la /root/.ssh/ 2>&1
-          echo "--- config:"; cat /root/.ssh/config 2>&1
-          echo "--- ssh -G:"; ssh -G aur.archlinux.org 2>&1 | grep -iE 'stricthostkeychecking|userknownhostsfile|identityfile|^hostname|^user '
-          echo "--- keyscan:"; ssh-keyscan aur.archlinux.org > /tmp/ks 2>/tmp/kserr; echo "exit=$? lines=$(wc -l < /tmp/ks)"; cat /tmp/kserr
-          echo "--- known_hosts:"; wc -l /root/.ssh/known_hosts 2>&1; ssh-keygen -lf /root/.ssh/known_hosts 2>&1
-          echo "--- verbose clone:"; GIT_SSH_COMMAND='ssh -vvv' git clone aur@aur.archlinux.org:nbfc-linux.git /tmp/dbg 2>&1 | tail -30 || true
+          # OpenSSH resolves ~ via the passwd database (root -> /root), NOT via $HOME
+          # (the runner sets HOME=/github/home), so write to /root/.ssh explicitly
+          mkdir -p /root/.ssh && chmod 700 /root/.ssh
+          echo "${{ secrets.AUR_SSH_PRIVATE_KEY }}" > /root/.ssh/id_aur
+          chmod 600 /root/.ssh/id_aur
+          ssh-keyscan aur.archlinux.org >> /root/.ssh/known_hosts
+          printf 'Host aur.archlinux.org\n  User aur\n  IdentityFile /root/.ssh/id_aur\n  IdentitiesOnly yes\n  StrictHostKeyChecking accept-new\n' > /root/.ssh/config
+          chmod 600 /root/.ssh/config
 
       - name: Render PKGBUILD from template
         run: |
