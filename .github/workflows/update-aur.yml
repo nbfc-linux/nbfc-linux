@@ -27,7 +27,7 @@ jobs:
           echo "${{ secrets.AUR_SSH_PRIVATE_KEY }}" > ~/.ssh/id_aur
           chmod 600 ~/.ssh/id_aur
           ssh-keyscan aur.archlinux.org >> ~/.ssh/known_hosts
-          printf 'Host aur.archlinux.org\n  User aur\n  IdentityFile ~/.ssh/id_aur\n  IdentitiesOnly yes\n' > ~/.ssh/config
+          printf 'Host aur.archlinux.org\n  User aur\n  IdentityFile ~/.ssh/id_aur\n  IdentitiesOnly yes\n  StrictHostKeyChecking accept-new\n' > ~/.ssh/config
           chmod 600 ~/.ssh/config
 
       - name: Render PKGBUILD from template
