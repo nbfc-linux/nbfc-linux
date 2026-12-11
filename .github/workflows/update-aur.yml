@@ -1,0 +1,56 @@
+# Update the AUR package nbfc-linux automatically when a GitHub release
+# is published. Requires repo secret AUR_SSH_PRIVATE_KEY (private key whose
+# public half is registered on the AUR account "braph").
+name: Update AUR
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  aur:
+    runs-on: ubuntu-latest
+    container: archlinux:latest  # makepkg/updpkgsums need Arch
+    steps:
+      - name: Install deps
+        run: pacman -Sy --noconfirm git base-devel pacman-contrib openssh python-requests sudo
+
+      - name: Builder user (makepkg refuses root)
+        run: |
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' >> /etc/sudoers
+
+      - name: SSH for AUR
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo "${{ secrets.AUR_SSH_PRIVATE_KEY }}" > ~/.ssh/id_aur
+          chmod 600 ~/.ssh/id_aur
+          ssh-keyscan aur.archlinux.org >> ~/.ssh/known_hosts
+          printf 'Host aur.archlinux.org\n  User aur\n  IdentityFile ~/.ssh/id_aur\n  IdentitiesOnly yes\n' > ~/.ssh/config
+          chmod 600 ~/.ssh/config
+
+      - name: Render PKGBUILD from template
+        run: |
+          git clone --depth 1 https://github.com/nbfc-linux/nbfc-linux.git src
+          python3 src/tools/update_pkgbuild.py src/pkgbuilds/nbfc-linux/PKGBUILD.in > rendered-PKGBUILD
+          grep -E '^(pkgver|pkgrel)=' rendered-PKGBUILD
+
+      - name: Update AUR repo
+        run: |
+          git clone aur@aur.archlinux.org:nbfc-linux.git repo
+          chown -R builder:builder repo
+          git config --global --add safe.directory '*'  # git as root on a builder-owned checkout trips 'dubious ownership'
+          cp rendered-PKGBUILD repo/PKGBUILD
+          cd repo
+          sudo -u builder updpkgsums
+          sudo -u builder makepkg --printsrcinfo > .SRCINFO
+          git config user.name "Benjamin Abendroth"
+          git config user.email "braph93@gmx.de"
+          git add PKGBUILD .SRCINFO
+          if git diff --staged --quiet; then
+            echo "No changes - AUR already at $(grep '^pkgver=' PKGBUILD | cut -d= -f2)"
+          else
+            git commit -m "Update to $(grep '^pkgver=' PKGBUILD | cut -d= -f2)"
+            git push origin master  # AUR accepts master ONLY
+          fi
