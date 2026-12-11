@@ -9,7 +9,7 @@ To check if your laptop is supported, use the [Configuration Search](https://nbf
 
 If you want to write a configuration for your laptop model, see [Configuration HowTo](https://nbfc-linux.github.io/creating-config/).
 
-I regularly purchase laptops to create configuration files, analyze their ACPI firmware, and gain a deeper understanding of how these systems work. The knowledge gained through this process is documented and preserved in the tutorial to help others understand and work with similar hardware.
+I regularly purchase laptops to create configuration files, analyze their ACPI firmware, and gain a deeper understanding of how these systems work. The knowledge gained through this process is documented and preserved in [the tutorial](https://nbfc-linux.github.io/creating-config/) to help others understand and work with similar hardware.
 
 If you find my work helpful, you can show your appreciation by [buying me a coffee](https://paypal.me/BenjaminAbendroth).
 
@@ -112,7 +112,7 @@ Currently there are five GUI implementations:
 - [NBFC-XFCE4-Tray](https://github.com/nbfc-linux/nbfc-xfce4-tray)
   - Simple XFCE4 Panel Plugin (only for controlling the fans)
 
-- [nbfc-tray](https://github.com/nbfc-linux/nbfc-tray)
+- [NBFC-Tray](https://github.com/nbfc-linux/nbfc-tray)
   - Simple system tray applet written in C (only for controlling the fans)
   - Standalone counterpart of NBFC-XFCE4-Tray; works in any desktop with a tray host
 
@@ -134,7 +134,7 @@ Follow the steps below:
 
 3. `sudo nbfc rate-config -a` will print out a list of configurations that may work on your notebook.
 
-4. Repeat the following until you found a working configuration:
+4. Repeat the following until you find a working configuration:
 
   - `sudo nbfc config --set "MODEL"` -- set a configuration
 
@@ -163,10 +163,6 @@ Advanced configuration
 
 NBFC-Linux allows you to specify which temperature sources to use for controlling fans and the algorithm to compute the temperature.
 
-> NOTE: Since version 0.3.3 NBFC-Linux also allows you to specify sensors in FanConfigurations using the `Sensors` field
-
-> NOTE: The command `nbfc sensors` is available since version 0.3.16. If you are running a previous version, you can still [configure it by hand](doc/advanced_configuration.md).
-
 **Default Configuration**
 
 If no configuration is specified, NBFC uses the "Average" algorithm and utilizes all sensor files named "coretemp", "k10temp", or "zenpower".
@@ -189,7 +185,7 @@ You can specify temperature sources either by a
   - *@CPU*: Uses all sensors named "coretemp", "k10temp" or "zenpower"
   - *@GPU*: Uses all sensors named "amdgpu", "nvidia", "nouveau" or "radeon"
 
-**Specyfing Temperature Sources**
+**Specifying Temperature Sources**
 
 1. `nbfc sensors list` will output all available sensors
 
@@ -257,7 +253,7 @@ Pass the following flags to `./configure` to disable specific components.
 - `--disable-ec-dummy`: Disable the dummy embedded controller implementation
 - `--disable-ec-dev-port`: Disable the /dev/port embedded controller implementation
 - `--disable-ec-sys`: Disable the embedded controller implementation that relies on `ec_sys` kernel module
-- `--disable-ec-acpi`: Disable the embedded controllern implementation that relies on the `acpi_ec` kernel module
+- `--disable-ec-acpi`: Disable the embedded controller implementation that relies on the `acpi_ec` kernel module
 
 See [Configure Command Generator](https://nbfc-linux.github.io/compile/) for an interactive interface to generate the `./configure` command.
 
@@ -273,7 +269,7 @@ The completion files are generated using [crazy-complete](https://github.com/cra
 --config-file          -c  -- Use alternative config file (default /etc/nbfc/nbfc.json)
 --debug                -d  -- Enable tracing of reads and writes of the embedded controller
 --embedded-controller  -e  -- Specify embedded controller to use
---fork                 -f  -- Switch process to background after sucessfully started
+--fork                 -f  -- Switch process to background after successfully started
 --help                 -h  -- show this help message and exit
 --read-only            -r  -- Start in read-only mode
 
