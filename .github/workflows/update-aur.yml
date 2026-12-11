@@ -30,6 +30,17 @@ jobs:
           printf 'Host aur.archlinux.org\n  User aur\n  IdentityFile ~/.ssh/id_aur\n  IdentitiesOnly yes\n  StrictHostKeyChecking accept-new\n' > ~/.ssh/config
           chmod 600 ~/.ssh/config
 
+      - name: SSH debug (temporary)
+        run: |
+          set +e
+          echo "HOME=$HOME user=$(id -un)"
+          ls -la /root/.ssh/ 2>&1
+          echo "--- config:"; cat /root/.ssh/config 2>&1
+          echo "--- ssh -G:"; ssh -G aur.archlinux.org 2>&1 | grep -iE 'stricthostkeychecking|userknownhostsfile|identityfile|^hostname|^user '
+          echo "--- keyscan:"; ssh-keyscan aur.archlinux.org > /tmp/ks 2>/tmp/kserr; echo "exit=$? lines=$(wc -l < /tmp/ks)"; cat /tmp/kserr
+          echo "--- known_hosts:"; wc -l /root/.ssh/known_hosts 2>&1; ssh-keygen -lf /root/.ssh/known_hosts 2>&1
+          echo "--- verbose clone:"; GIT_SSH_COMMAND='ssh -vvv' git clone aur@aur.archlinux.org:nbfc-linux.git /tmp/dbg 2>&1 | tail -30 || true
+
       - name: Render PKGBUILD from template
         run: |
           git clone --depth 1 https://github.com/nbfc-linux/nbfc-linux.git src
