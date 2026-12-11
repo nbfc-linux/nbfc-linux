@@ -1,0 +1,150 @@
+{
+  "LegacyTemperatureThresholdsBehaviour": true,
+  "NotebookModel": "Acer ConceptD CN715-71",
+  "Author": "Abdul Rafay Moeen",
+  "EcPollInterval": 3000,
+  "ReadWriteWords": false,
+  "CriticalTemperature": 85,
+  "FanConfigurations": [
+    {
+      "ReadRegister": 149,
+      "WriteRegister": 148,
+      "MinSpeedValue": 255,
+      "MaxSpeedValue": 98,
+      "ResetRequired": true,
+      "FanSpeedResetValue": 255,
+      "FanDisplayName": "Fan 1",
+      "TemperatureThresholds": [
+        {
+          "UpThreshold": 0,
+          "DownThreshold": 0,
+          "FanSpeed": 0.0
+        },
+        {
+          "UpThreshold": 55,
+          "DownThreshold": 48,
+          "FanSpeed": 20.0
+        },
+        {
+          "UpThreshold": 65,
+          "DownThreshold": 58,
+          "FanSpeed": 45.0
+        },
+        {
+          "UpThreshold": 72,
+          "DownThreshold": 66,
+          "FanSpeed": 70.0
+        },
+        {
+          "UpThreshold": 78,
+          "DownThreshold": 72,
+          "FanSpeed": 100.0
+        }
+      ]
+    },
+    {
+      "ReadRegister": 152,
+      "WriteRegister": 151,
+      "MinSpeedValue": 255,
+      "MaxSpeedValue": 98,
+      "ResetRequired": true,
+      "FanSpeedResetValue": 255,
+      "FanDisplayName": "Fan 2",
+      "TemperatureThresholds": [
+        {
+          "UpThreshold": 0,
+          "DownThreshold": 0,
+          "FanSpeed": 0.0
+        },
+        {
+          "UpThreshold": 55,
+          "DownThreshold": 48,
+          "FanSpeed": 20.0
+        },
+        {
+          "UpThreshold": 65,
+          "DownThreshold": 58,
+          "FanSpeed": 45.0
+        },
+        {
+          "UpThreshold": 72,
+          "DownThreshold": 66,
+          "FanSpeed": 70.0
+        },
+        {
+          "UpThreshold": 78,
+          "DownThreshold": 72,
+          "FanSpeed": 100.0
+        }
+      ]
+    },
+    {
+      "ReadRegister": 156,
+      "WriteRegister": 155,
+      "MinSpeedValue": 255,
+      "MaxSpeedValue": 98,
+      "ResetRequired": true,
+      "FanSpeedResetValue": 255,
+      "FanDisplayName": "Fan 3 (metal)",
+      "TemperatureThresholds": [
+        {
+          "UpThreshold": 0,
+          "DownThreshold": 0,
+          "FanSpeed": 0.0
+        },
+        {
+          "UpThreshold": 55,
+          "DownThreshold": 48,
+          "FanSpeed": 20.0
+        },
+        {
+          "UpThreshold": 65,
+          "DownThreshold": 58,
+          "FanSpeed": 45.0
+        },
+        {
+          "UpThreshold": 72,
+          "DownThreshold": 66,
+          "FanSpeed": 70.0
+        },
+        {
+          "UpThreshold": 78,
+          "DownThreshold": 72,
+          "FanSpeed": 100.0
+        }
+      ]
+    }
+  ],
+  "RegisterWriteConfigurations": [
+    {
+      "WriteMode": "Set",
+      "WriteOccasion": "OnInitialization",
+      "Register": 147,
+      "Value": 20,
+      "ResetRequired": true,
+      "ResetValue": 4,
+      "ResetWriteMode": "Set",
+      "Description": "Fan 1 manual mode"
+    },
+    {
+      "WriteMode": "Set",
+      "WriteOccasion": "OnInitialization",
+      "Register": 150,
+      "Value": 20,
+      "ResetRequired": true,
+      "ResetValue": 4,
+      "ResetWriteMode": "Set",
+      "Description": "Fan 2 manual mode"
+    },
+    {
+      "WriteMode": "Set",
+      "WriteOccasion": "OnInitialization",
+      "Register": 154,
+      "Value": 20,
+      "ResetRequired": true,
+      "ResetValue": 4,
+      "ResetWriteMode": "Set",
+      "Description": "Fan 3 manual mode"
+    }
+  ]
+}
