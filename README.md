@@ -35,7 +35,7 @@ Comparison of NBFC C# and NBFC Linux
 |Portability                      | Crossplatform                         | Linux                                       |
 |Runtime                          | Mono                                  | Native                                      |
 |Memory Consumption (ps\_mem)     | ~50MB                                 | ~230KB                                      |
-|Model Configuration Files        | [XML](https://github.com/hirschmann/nbfc/tree/master/Configs) (210 files) | [JSON](share/nbfc/configs) (322 files) |
+|Model Configuration Files        | [XML](https://github.com/hirschmann/nbfc/tree/master/Configs) (210 files) | [JSON](share/nbfc/configs) (328 files) |
 |Model Compatibility Database     | No                                    | [Yes](share/nbfc/model_support.json)        |
 |Fan Control Rights               | Any user                              | Any user                                    |
 |Service Control Rights           | Any user                              | Only root                                   |
@@ -100,7 +100,7 @@ Getting started with the GUI
 
 Graphical User Interfaces are available as separate projects.
 
-Currently there are three GUI implementations:
+Currently there are five GUI implementations:
 
 - [NBFC-Qt](https://github.com/nbfc-linux/nbfc-qt)
   - Simple GUI written in Python based on Qt5/Qt6
@@ -111,6 +111,10 @@ Currently there are three GUI implementations:
 
 - [NBFC-XFCE4-Tray](https://github.com/nbfc-linux/nbfc-xfce4-tray)
   - Simple XFCE4 Panel Plugin (only for controlling the fans)
+
+- [nbfc-tray](https://github.com/nbfc-linux/nbfc-tray)
+  - Simple system tray applet written in C (only for controlling the fans)
+  - Standalone counterpart of NBFC-XFCE4-Tray; works in any desktop with a tray host
 
 - [whirr](https://codeberg.org/abhyuday-fr/whirr) (by [Abhyuday Pundir](https://github.com/abhyuday-fr/))
   - Simple but beautiful TUI written in Go (only for controlling the fans)
