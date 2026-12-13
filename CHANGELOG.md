@@ -1,5 +1,15 @@
 # Changelog
 
+## nbfc-linux-0.5.7 (2026-12-13)
+
+- Security: Model configurations are no longer loaded from the current
+  working directory. A configuration name is only used as a path if it
+  contains a `/` (e.g. `/path/to/config.json` or `./config.json`).
+  Before, running a client command like `nbfc reset-ec` as root in a
+  directory other users can write to could load a configuration file
+  placed there, including its Lua code. Affected versions: 0.4.0 to 0.5.6.
+  Reported and fixed by Mitch Ehricke, Anvil Point Security.
+
 ## nbfc-linux-0.5.6 (2026-12-10)
 
 - Keep logging errors to STDERR with `nbfc_service -f`

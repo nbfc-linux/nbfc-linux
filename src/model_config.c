@@ -803,9 +803,9 @@ err:
 }
 
 Error ModelConfig_FindAndLoad(ModelConfig* config, char* resolved, const char* file) {
-  // Try absolute path
+  // Try as path (only if it contains a slash)
   snprintf(resolved, PATH_MAX, "%s", file);
-  if (File_Exists(file))
+  if (strchr(file, '/') && File_Exists(file))
     return ModelConfig_FromFile(config, file);
 
   // Try NBFC_MODEL_CONFIGS_DIR_MUTABLE (without additional ".json")
