@@ -16,6 +16,7 @@
       "ResetRequired": true,
       "FanSpeedResetValue": 50,
       "FanDisplayName": "CPU fan (INTEL 11800H)",
+      "Sensors": ["@CPU"],
       "TemperatureThresholds": [
         {
           "UpThreshold": 40,
@@ -116,6 +117,7 @@
       "ResetRequired": true,
       "FanSpeedResetValue": 50,
       "FanDisplayName": "GPU fan (RTX 3060 Mobile)",
+      "Sensors": ["@GPU"],
       "TemperatureThresholds": [
         {
           "UpThreshold": 40,
