@@ -134,19 +134,19 @@ int test_model_config(const char* file) {
       Fan_SetTemperature(&fan, (float) temp);
       float speed = Fan_GetTargetSpeed(&fan);
       if (options.verbose)
-        Log_Info("[%zd]: temp = %3d, speed = %f", i, temp, speed);
+        Log_Info("[%zu]: temp = %3d, speed = %f", i, temp, speed);
       seen_0_speed   |= (speed == 0.0f);
       seen_100_speed |= (speed == 100.0f);
     }
 
     if (! seen_0_speed && seen_0_threshold) {
-      Log_Error("%s[%zd]: Didn't see 0.0 speed", file, i);
+      Log_Error("%s[%zu]: Didn't see 0.0 speed", file, i);
       ret = 1;
       goto end;
     }
 
     if (! seen_100_speed) {
-      Log_Error("%s[%zd]: Didn't see 100.0 speed", file, i);
+      Log_Error("%s[%zu]: Didn't see 100.0 speed", file, i);
       ret = 1;
       goto end;
     }
@@ -157,19 +157,19 @@ int test_model_config(const char* file) {
       Fan_SetTemperature(&fan, (float) temp);
       float speed = Fan_GetTargetSpeed(&fan);
       if (options.verbose)
-        Log_Info("[%zd]: temp = %3d, speed = %f", i, temp, speed);
+        Log_Info("[%zu]: temp = %3d, speed = %f", i, temp, speed);
       seen_0_speed   |= (speed == 0.0f);
       seen_100_speed |= (speed == 100.0f);
     }
 
     if (! seen_0_speed && seen_0_threshold) {
-      Log_Error("%s[%zd]: Didn't see 0.0 speed", file, i);
+      Log_Error("%s[%zu]: Didn't see 0.0 speed", file, i);
       ret = 1;
       goto end;
     }
 
     if (! seen_100_speed) {
-      Log_Error("%s[%zd]: Didn't see 100.0 speed", file, i);
+      Log_Error("%s[%zu]: Didn't see 100.0 speed", file, i);
       ret = 1;
       goto end;
     }

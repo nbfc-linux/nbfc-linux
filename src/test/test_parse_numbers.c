@@ -86,7 +86,7 @@ static void test_parse_unumber(
     return;
 
   if (having != expected) {
-    printf("%d: having = %ld, expected = %ld\n", line, having, expected);
+    printf("%d: having = %lu, expected = %lu\n", line, having, expected);
     exit(1);
   }
 }

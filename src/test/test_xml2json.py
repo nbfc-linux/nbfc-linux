@@ -12,6 +12,7 @@ import json
 import glob
 import shutil
 import subprocess
+import sys
 import deepdiff
 
 # Script configuration
@@ -92,9 +93,14 @@ def test(file_path):
     if diff:
         raise Exception(diff)
 
+failed = 0
 for file_path in glob.glob(XML_DIR + '/*.xml'):
     try:
         print(file_path)
         test(file_path)
     except Exception as e:
         print('Failed:', file_path, e)
+        failed += 1
+
+if failed:
+    sys.exit(1)

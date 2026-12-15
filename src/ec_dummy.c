@@ -44,7 +44,9 @@ Error EC_Dummy_ReadWord(uint8_t register_, uint16_t* out) {
 }
 
 Error EC_Dummy_WriteWord(uint8_t register_, uint16_t value) {
-  value = htole16(value);
+  // No htole16() here: the bytes are extracted via shifts below, which
+  // already yields the little-endian wire order on any host endianness.
+  // (htole16() would double-swap on big-endian hosts.)
 
   const uint8_t msb = (uint8_t) (value >> 8);
   const uint8_t lsb = (uint8_t) value;

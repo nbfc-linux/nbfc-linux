@@ -213,12 +213,13 @@ static int Shell(void) {
   while (fgets(buffer, sizeof(buffer), stdin)) {
     size_t len = strlen(buffer);
 
-    if (buffer[len - 1] != '\n') {
+    if (len && buffer[len - 1] != '\n') {
       printf("ERR: Line too long\n");
       continue;
     }
 
-    buffer[len - 1] = '\0';
+    if (len)
+      buffer[len - 1] = '\0';
     line = buffer;
 
     read_args(&args, &line);

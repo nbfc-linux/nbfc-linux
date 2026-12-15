@@ -77,7 +77,7 @@ static void Status_Print(void) {
     const array_size_t fan_count = service_info.Fans.size;
     for_each_array(array_size_t*, fan_index, Status_Options.fans) {
       if (*fan_index >= fan_count) {
-        e = err_stringf("Fan number %zd not found! (Fan indexes count from zero!)", *fan_index);
+        e = err_stringf("Fan number %zu not found! (Fan indexes count from zero!)", *fan_index);
         e_die();
       }
 

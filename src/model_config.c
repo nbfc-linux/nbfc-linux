@@ -325,8 +325,10 @@ static Error array_of_FromJson(FromJson_Callback callback, void** v_data, array_
   *v_data = Mem_Calloc(json->val.children.length, size);
   nx_json_for_each(child, json) {
     e = callback(((char*) *v_data) + size * *v_size, child);
-    e_check();
+    // Count the element even if its parse failed: it is zero-initialized and
+    // only partially populated, so the matching *_Free() can release it safely.
     *v_size = *v_size + 1;
+    e_check();
   }
   return err_success();
 }
@@ -455,7 +457,7 @@ Error TemperatureThresholds_Validate(
   bool has_100_FanSpeed = false;
 
   for_each_array(TemperatureThreshold*, t, *TemperatureThresholds) {
-    Trace_Push(trace, "TemperatureThresholds[%zd]", PTR_DIFF(t, TemperatureThresholds->data));
+    Trace_Push(trace, "TemperatureThresholds[%zu]", PTR_DIFF(t, TemperatureThresholds->data));
 
     e = TemperatureThreshold_ValidateFields(t);
     e_check();
@@ -624,7 +626,7 @@ Error ModelConfig_Validate(Trace* trace, ModelConfig* c) {
   }
 
   for_each_array(RegisterWriteConfiguration*, r, c->RegisterWriteConfigurations) {
-    Trace_Push(trace, "RegisterWriteConfigurations[%zd]", PTR_DIFF(r, c->RegisterWriteConfigurations.data));
+    Trace_Push(trace, "RegisterWriteConfigurations[%zu]", PTR_DIFF(r, c->RegisterWriteConfigurations.data));
 
     e = RegisterWriteConfiguration_ValidateFields(r);
     e_goto(err);
@@ -636,7 +638,7 @@ Error ModelConfig_Validate(Trace* trace, ModelConfig* c) {
   }
 
   for_each_array(FanConfiguration*, f, c->FanConfigurations) {
-    Trace_Push(trace, "FanConfigurations[%zd]", PTR_DIFF(f, c->FanConfigurations.data));
+    Trace_Push(trace, "FanConfigurations[%zu]", PTR_DIFF(f, c->FanConfigurations.data));
 
     e = FanConfiguration_ValidateFields(f);
     e_goto(err);
@@ -644,7 +646,7 @@ Error ModelConfig_Validate(Trace* trace, ModelConfig* c) {
     // Add a default FanDisplayName
     if (f->FanDisplayName == NULL) {
       char fan_name[32];
-      snprintf(fan_name, sizeof(fan_name), "Fan #%zd", PTR_DIFF(f, c->FanConfigurations.data));
+      snprintf(fan_name, sizeof(fan_name), "Fan #%zu", PTR_DIFF(f, c->FanConfigurations.data));
       f->FanDisplayName = Mem_Strdup(fan_name);
     }
 
@@ -742,7 +744,7 @@ Error ModelConfig_Validate(Trace* trace, ModelConfig* c) {
     }
 
     for_each_array(FanSpeedPercentageOverride* , o, f->FanSpeedPercentageOverrides) {
-      Trace_Push(trace, "FanSpeedPercentageOverrides[%zd]", PTR_DIFF(o, f->FanSpeedPercentageOverrides.data));
+      Trace_Push(trace, "FanSpeedPercentageOverrides[%zu]", PTR_DIFF(o, f->FanSpeedPercentageOverrides.data));
 
       e = FanSpeedPercentageOverride_ValidateFields(o);
       e_goto(err);

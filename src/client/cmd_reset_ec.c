@@ -58,6 +58,11 @@ int ResetEc(void) {
     }
   }
 
+  if (! ec) {
+    Log_Error("Embedded controller type not available in this build");
+    return NBFC_EXIT_FAILURE;
+  }
+
   e = ec->Open();
   if (e) {
     Log_Error("%s", err_print_all(e));

@@ -1,1 +1,1 @@
-This directory contains argument parser definitions used by argparse-tool for generating shell completion.
+This directory contains argument parser definitions used by crazy-complete for generating shell completion.

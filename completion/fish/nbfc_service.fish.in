@@ -171,7 +171,7 @@ set -l C004 "not $has_option -c --config-file"
 set -l C005 "not $has_option -e --embedded-controller"
 complete -c $prog -n $P -n $C000 -s h -l help -d 'show this help message and exit' -f
 complete -c $prog -n $P -n $C001 -s r -l read-only -d 'Start in read-only mode' -f
-complete -c $prog -n $P -n $C002 -s f -l fork -d 'Switch process to background after sucessfully started' -f
+complete -c $prog -n $P -n $C002 -s f -l fork -d 'Switch process to background after successfully started' -f
 complete -c $prog -n $P -n $C003 -s d -l debug -d 'Enable tracing of reads and writes of the embedded controller' -f
 complete -c $prog -n $P -n $C004 -s c -l config-file -d 'Use alternative config file (default @SYSCONFDIR@/nbfc/nbfc.json)' -Fr
 complete -c $prog -n $P -n $C005 -s e -l embedded-controller -d 'Specify embedded controller to use' -x -a 'dummy dev_port ec_sys acpi_ec'

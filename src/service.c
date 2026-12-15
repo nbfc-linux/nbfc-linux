@@ -144,6 +144,11 @@ Error Service_Init(void) {
       goto error;
   }
 
+  if (! ec) {
+    e = err_string("Embedded controller type not available in this build");
+    goto error;
+  }
+
   EmbeddedControllerType t = EmbeddedControllerType_By_EC(ec);
   Log_Info("Using \"%s\" as EmbeddedControllerType", EmbeddedControllerType_ToString(t));
   e = ec->Open();

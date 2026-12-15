@@ -33,17 +33,18 @@ const EC_VTable* ec = NULL;
 static bool test(const char* file) {
   Error e;
   Trace trace = {0};
-  ModelConfig model_config;
+  ModelConfig model_config = {0};
 
   char file_content[NBFC_MAX_FILE_SIZE];
   const nx_json* js = NULL;
   const char* expected = NULL;
   const char* having = "OK";
+  bool result = false;
 
   e = nx_json_parse_file(&js, file_content, sizeof(file_content), file);
   if (e) {
     fprintf(stderr, "Error reading file: %s\n", err_print_all(e));
-    return false;
+    goto end;
   }
 
   for (nx_json* node = js->val.children.first; node; node = node->next) {
@@ -56,7 +57,7 @@ static bool test(const char* file) {
 
   if (! expected) {
     fprintf(stderr, "Missing \"Expected\" field");
-    return false;
+    goto end;
   }
 
   e = ModelConfig_FromJson(&model_config, js);
@@ -72,10 +73,15 @@ static bool test(const char* file) {
   if (strcmp(having, expected)) {
     fprintf(stderr, "HAVING:   %s\n", having);
     fprintf(stderr, "EXPECTED: %s\n", expected);
-    return false;
+    goto end;
   }
 
-  return true;
+  result = true;
+
+end:
+  nx_json_free(js);
+  ModelConfig_Free(&model_config);
+  return result;
 }
 
 int main(int argc, const char* argv[]) {

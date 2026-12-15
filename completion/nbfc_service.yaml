@@ -8,7 +8,7 @@ options:
     help: "Start in read-only mode"
 
   - option_strings: ["-f", "--fork"]
-    help: "Switch process to background after sucessfully started"
+    help: "Switch process to background after successfully started"
 
   - option_strings: ["-d", "--debug"]
     help: "Enable tracing of reads and writes of the embedded controller"

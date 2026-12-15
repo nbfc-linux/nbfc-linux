@@ -31,7 +31,7 @@ static uint64_t parse_unumber(const char* s, uint64_t min, uint64_t max, const c
   // is longer, truncating it is harmless because strtoull() will report ERANGE.
   char buf[128];
   size_t i = 0;
-  uint64_t val;
+  uint64_t val = 0;
   int base = 10;
   int is_negative = 0;
   char* end = NULL;

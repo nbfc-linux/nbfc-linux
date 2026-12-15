@@ -221,6 +221,7 @@ uninstall:
 	rm -f $(DESTDIR)$(man1dir)/nbfc.1
 	rm -f $(DESTDIR)$(man1dir)/nbfc_service.1
 	rm -f $(DESTDIR)$(man5dir)/nbfc_service.json.5
+	rm -f $(DESTDIR)$(man7dir)/nbfc.faq.7
 	
 	# Completion
 	rm -f $(DESTDIR)$(datadir)/zsh/site-functions/_nbfc
@@ -231,15 +232,15 @@ uninstall:
 	rm -f $(DESTDIR)$(datadir)/bash-completion/completions/nbfc_service
 	rm -f $(DESTDIR)$(datadir)/bash-completion/completions/ec_probe
 	 
-	rm -f $(DESTDIR)$(datadir)/fish/completions/nbfc.fish
-	rm -f $(DESTDIR)$(datadir)/fish/completions/nbfc_service.fish
-	rm -f $(DESTDIR)$(datadir)/fish/completions/ec_probe.fish
+	rm -f $(DESTDIR)$(datadir)/fish/vendor_completions.d/nbfc.fish
+	rm -f $(DESTDIR)$(datadir)/fish/vendor_completions.d/nbfc_service.fish
+	rm -f $(DESTDIR)$(datadir)/fish/vendor_completions.d/ec_probe.fish
 
 clean:
 	rm -rf __pycache__
 	rm -f $(CORE) src/*.o
 	rm -f $(BASH_COMPLETION) $(FISH_COMPLETION) $(ZSH_COMPLETION)
-	rm -f $(SYSTEMD) $(OPEN_RC) $(SYSTEMV)
+	rm -f $(SYSTEMD) $(OPEN_RC) $(SYSTEMV) $(SUSPEND)
 	rm -f $(DOC)
 
 clean-all:

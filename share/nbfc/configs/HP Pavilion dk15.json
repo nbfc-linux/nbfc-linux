@@ -20,7 +20,7 @@
 	  {
 	   "UpThreshold": 40,
 	   "DownThreshold": 0,
-	   "FanSpeed": 00.0
+	   "FanSpeed": 0.0
 	  },
 	  {
 	   "UpThreshold": 50,

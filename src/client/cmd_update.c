@@ -301,6 +301,20 @@ static int GitHub_Get_Dir_Contents(const char* url, array_of(GitHubFile)* out) {
     goto end;
   }
 
+  long http_code;
+  code = curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &http_code);
+  if (code != CURLE_OK) {
+    Log_Error("curl_easy_getinfo() failed");
+    ret = -1;
+    goto end;
+  }
+
+  if (http_code != 200) {
+    Log_Error("Download failed: %s (server returned HTTP %ld)", url, http_code);
+    ret = -1;
+    goto end;
+  }
+
   if (! Update_Options.quiet)
     Log_Download_Finished(url);
 

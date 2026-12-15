@@ -108,16 +108,16 @@ static void Test_Patterns(void) {
   assert(AML_Token_StrEq(&pattern.method_name, "\\FOO", 4));
   assert(pattern.pattern.size == 3);
   assert(pattern.pattern.data[2].type == AML_TOK_Integer);
-  assert(pattern.pattern.data[2].number = 0xFF);
+  assert(pattern.pattern.data[2].number == 0xFF);
   Test_Pattern_Free();
 
   Test_Pattern_Init("Method(\\FOO) { Switch(0xF00) { 0xFF");
   assert(AML_Token_StrEq(&pattern.method_name, "\\FOO", 4));
   assert(pattern.pattern.size == 10);
   assert(pattern.pattern.data[4].type == AML_TOK_Integer);
-  assert(pattern.pattern.data[4].number = 0xF00);
+  assert(pattern.pattern.data[4].number == 0xF00);
   assert(pattern.pattern.data[9].type == AML_TOK_Integer);
-  assert(pattern.pattern.data[9].number = 0xFF);
+  assert(pattern.pattern.data[9].number == 0xFF);
   Test_Pattern_Free();
 
   Test_Pattern_Expect_Error("",            "Expected \"Method\"");

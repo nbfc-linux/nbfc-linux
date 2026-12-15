@@ -35,7 +35,7 @@ Error ServiceState_FromFile(ServiceState* service_state, const char* file) {
     goto err;
 
   for_each_array(float*, f, service_state->TargetFanSpeeds) {
-    Trace_Push(trace, "TargetFanSpeeds[%zd]", PTR_DIFF(f, service_state->TargetFanSpeeds.data));
+    Trace_Push(trace, "TargetFanSpeeds[%zu]", PTR_DIFF(f, service_state->TargetFanSpeeds.data));
 
     if (*f > 100.0f) {
       Log_Warn("%s: Value cannot be greater than 100.0", trace->buf);

@@ -54,7 +54,7 @@ static Error ArrayOfRegisterNames_FromJson(array_of(AcpiRegisterName)* out, cons
   nx_json_for_each(child, json) {
     e = RegisterName_FromJson(out->data[out->size], child);
     if (e)
-      return err_chain_stringf(e, "[%zd]", out->size);
+      return err_chain_stringf(e, "[%zu]", out->size);
 
     out->size++;
   }
@@ -148,7 +148,7 @@ static Error ArrayOfRegisterRules_FromJson(array_of(RegisterRule)* out, const nx
   nx_json_for_each(object, json) {
     e = RegisterRule_FromJson(&out->data[out->size], object);
     if (e)
-      return err_chain_stringf(e, "[%zd]", out->size);
+      return err_chain_stringf(e, "[%zu]", out->size);
 
     out->size++;
   }

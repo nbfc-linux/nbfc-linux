@@ -47,7 +47,7 @@ case "$init_system" in
 esac
 
 AC_MSG_CHECKING([which Init-System should be used])
-AC_MSG_RESULT([$with_init_system])
+AC_MSG_RESULT([$init_system])
 
 # =============================================================================
 # Syslog

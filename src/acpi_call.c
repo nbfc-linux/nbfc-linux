@@ -21,15 +21,16 @@ struct AcpiCall_Path {
 };
 
 static bool AcpiCall_PathEquals(struct AcpiCall_Path* a, struct AcpiCall_Path* b) {
-  const uint64_t* const a_as_integer = (const uint64_t*) a;
-  const uint64_t* const b_as_integer = (const uint64_t*) b;
-
   // Fast compare of the first 8 bytes of AcpiCall_Path, this checks
   // - a->size == b->size
   // - a->path[0] == b->path[0]
   // - a->path[1] == b->path[1]
   // - a->path[2] == b->path[2]
-  if (*a_as_integer != *b_as_integer)
+  //
+  // memcmp() instead of a (uint64_t*) cast: the cast type-puns a
+  // uint16_t struct and requires 8-byte alignment (UB on strict-alignment
+  // architectures); memcmp() has neither problem.
+  if (memcmp(a, b, 8) != 0)
     return false;
 
   // Because of fast compare, we start at index 3

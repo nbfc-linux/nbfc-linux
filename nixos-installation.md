@@ -79,8 +79,7 @@ let
 #    ''
 #      make ${builtins.concatStringsSep " " installFlags}\
 #           install-core \
-#           install-client-c\
-#           install-configs\
+#           install-configs \
 #           install-docs\
 #           install-completion
 #    '';

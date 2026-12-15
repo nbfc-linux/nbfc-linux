@@ -28,7 +28,7 @@ static int64_t parse_number(const char* s, int64_t min, int64_t max, const char*
   // is longer, truncating it is harmless because strtoll() will report ERANGE.
   char buf[128];
   size_t i = 0;
-  int64_t val;
+  int64_t val = 0;
   int base = 10;
   char* end = NULL;
   errno = 0;

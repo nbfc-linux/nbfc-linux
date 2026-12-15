@@ -230,11 +230,20 @@ static void AML_Namespace_Pop(AML_Namespace* ns) {
 
 /*
  * Push one ore more segments to a namespace.
+ *
+ * ns->size is capped at AML_PARSER_MAX_NAMESPACE_LEN - 2 so that
+ * AML_Namespace_ToStr (which prepends '\\' and appends '\0') always
+ * fits into the destination buffer, even for crafted AML input.
  */
 static void AML_Namespace_Push(AML_Namespace* ns, AML_Token* name) {
+  const size_t max_size = AML_PARSER_MAX_NAMESPACE_LEN - 2;
+
   if (name->s[0] == '\\') {
-    memcpy(ns->path, name->s + 1, name->len - 1);
-    ns->size = name->len - 1;
+    size_t len = name->len - 1;
+    if (len > max_size)
+      len = max_size;
+    memcpy(ns->path, name->s + 1, len);
+    ns->size = len;
     return;
   }
 
@@ -244,10 +253,12 @@ static void AML_Namespace_Push(AML_Namespace* ns, AML_Token* name) {
     i++;
   }
 
-  if (ns->size)
+  if (ns->size && ns->size < max_size)
     ns->path[ns->size++] = '.';
 
   for (; i < name->len; ++i) {
+    if (ns->size >= max_size)
+      break;
     ns->path[ns->size++] = name->s[i];
   }
 }

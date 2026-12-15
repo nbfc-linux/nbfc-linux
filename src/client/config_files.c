@@ -225,6 +225,7 @@ char* Get_Supported_Config_From_SupportFile(const char* support_file, array_of(C
     else if (DMI_ModelNameEquals(model->key, model_name)) {
       if (config) {
         Log_Warn("%s: Duplicate model key: \"%s\"", support_file, model->key);
+        Mem_Free(config);
       }
       config = Mem_Strdup(model->val.text);
     }

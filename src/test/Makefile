@@ -9,6 +9,9 @@ all: \
 	test_aml_analysis \
 	fingerprint_current_firmware
 
+LUA_CFLAGS = $(shell pkg-config --cflags lua5.4 || pkg-config --cflags lua)
+LUA_LDLIBS = $(shell pkg-config --libs lua5.4 || pkg-config --libs lua)
+
 test_parse_numbers: test_parse_numbers.c
 	$(CC) -O2 test_parse_numbers.c -lm -o test_parse_numbers
 	./test_parse_numbers
@@ -22,7 +25,7 @@ test_file_utils: test_file_utils.c
 	./test_file_utils
 
 test_config_validation: test_config_validation.c
-	$(CC) -O2 test_config_validation.c -llua -ldl -o test_config_validation
+	$(CC) -O2 test_config_validation.c $(LUA_CFLAGS) $(LUA_LDLIBS) -ldl -o test_config_validation
 	./test_config_validation ./01-Basic/01-missing-NotebookModel.json
 	./test_config_validation ./01-Basic/02-missing-FanConfigurations.json
 	./test_config_validation ./01-Basic/03-invalid-size-FanConfigurations.json
@@ -60,7 +63,7 @@ test_config_validation: test_config_validation.c
 	./test_config_validation ./05-TemperatureThreshold/06-UpThreshold-less-DownThreshold.json
 
 test_model_config: test_model_config.c
-	$(CC) -O2 test_model_config.c -lm -llua -ldl -o test_model_config
+	$(CC) -O2 test_model_config.c -lm $(LUA_CFLAGS) $(LUA_LDLIBS) -ldl -o test_model_config
 
 test_acpi_call: test_acpi_call.c
 	$(CC) -O2 test_acpi_call.c -o test_acpi_call

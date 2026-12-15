@@ -20,7 +20,7 @@ static void Test_AML_Lexer_GetToken(const char* s, AML_TokenType expected) {
   t = AML_Lexer_GetToken(&l);
 
   if (t.type != AML_TOK_EOF) {
-    printf("Test_AML_Lexer_GetToken(\"%s\"): Expected EOF\n");
+    printf("Test_AML_Lexer_GetToken(\"%s\"): Expected EOF\n", s);
 
     exit(1);
   }

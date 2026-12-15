@@ -11,6 +11,7 @@
 
 #include <float.h>   // FLT_MAX
 #include <errno.h>   // ENODATA, EINVAL
+#include <limits.h>  // NAME_MAX
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // strtod
 #include <string.h>  // strstr
@@ -19,7 +20,8 @@
 #define FS_SENSORS_HWMON_DIR    "/sys/class/hwmon"
 #define FS_SENSORS_MAX_SOURCES  8192
 #define FS_SENSORS_BUFFER_SIZE  (sizeof(FS_TemperatureSource) * FS_SENSORS_MAX_SOURCES)
-#define FS_SENSORS_MAX_PATH_LEN (sizeof("/sys/class/hwmon/hwmon1234567890/temp1234567890_input"))
+// Worst case: HWMON_DIR + '/' + NAME_MAX + '/' + NAME_MAX + '\0'
+#define FS_SENSORS_MAX_PATH_LEN (sizeof(FS_SENSORS_HWMON_DIR) + 2 * (NAME_MAX + 1))
 
 static inline bool IsCPUSensorName(const char* s) {
   return

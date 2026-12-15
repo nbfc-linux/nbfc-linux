@@ -479,7 +479,7 @@ Lua code can be specified as either a *String* or an *Array of String*.
 
 ## Return Values
 
-Every Lua code must return exactly to values: **Error**, **Result.**
+Every Lua code must return exactly two values: **Error**, **Result.**
 
 **Error** is either **nil** (on success) or a **string** describing the
 error (on failure).

@@ -646,7 +646,7 @@ static Error RateConfig_RateAll(
 }
 
 /*
- * Read configuration files from a file an rate them.
+ * Read configuration files from a file and rate them.
  *
  * Print result to stdout.
  */

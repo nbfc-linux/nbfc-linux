@@ -23,7 +23,7 @@ You can specify temperature sources either by a
 - *shell command*: A command whose output is used as temperature (the command has to be prefixed by `$`)
 - *sensor group*:
   - *@CPU*: Uses all sensors named "coretemp", "k10temp" or "zenpower"
-  - *@GPU*: Uses all sensors named "amdgpu", "nvidia", "nouveau" or "radeon"
+  - *@GPU*: Uses all sensors named "amdgpu", "nvidia", "nvidia-ml", "nouveau" or "radeon"
 
 **Example Configuration**
 
@@ -32,7 +32,6 @@ Here is a fictional example demonstrating how to configure NBFC-Linux:
 ```
 {
     "SelectedConfigId": "Asus G53SX",
-    "TargetFanSpeeds": [ -1.000000 ],
     "FanTemperatureSources": [
         {
             "FanIndex": 0,
@@ -67,4 +66,4 @@ In this example:
 - *Fan 1* uses the "Average" algorithm with sensors named "nouveau".
 - *Fan 2* uses the default algorithm with specific sensor file paths.
 - *Fan 3* uses the output of `echo 42` as temperature
-- *Fan 4* uses all sensors found in the `@GPU` group ("amdgpu", "nvidia", "nouveau" or "radeon")
+- *Fan 4* uses all sensors found in the `@GPU` group ("amdgpu", "nvidia", "nvidia-ml", "nouveau" or "radeon")

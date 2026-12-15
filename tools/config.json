@@ -60,7 +60,7 @@
         "name": "WriteOccasion",
         "type": "RegisterWriteOccasion",
         "default": "RegisterWriteOccasion_OnInitialization",
-        "help": "Defines when the value should be written:\n\n- OnInitialization: writes the value once upon initialization (everytimee the fan control service is enabled or a config is applied)\n- OnWriteFanSpeed: writes the value everytimee the fan speed is set.\n"
+        "help": "Defines when the value should be written:\n\n- OnInitialization: writes the value once upon initialization (everytime the fan control service is enabled or a config is applied)\n- OnWriteFanSpeed: writes the value everytime the fan speed is set.\n"
       },
       {
         "name": "Register",

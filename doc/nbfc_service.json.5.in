@@ -738,7 +738,7 @@ Lua code can be specified as either
 .RI "a " String " or an " "Array of String" .
 
 .SS Return Values
-Every Lua code must return exactly to values:
+Every Lua code must return exactly two values:
 .BR Error ", " Result.
 
 .B Error

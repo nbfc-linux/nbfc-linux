@@ -57,7 +57,7 @@ static Error FanTemperatureControl_SetByModelConfig(
 
     e = FanTemperatureControl_SetByModelConfig0(ftc, fc);
     if (e)
-      return err_chain_stringf(e, "FanConfigurations[%zd] (%s)", fan_index, fc->FanDisplayName);
+      return err_chain_stringf(e, "FanConfigurations[%zu] (%s)", fan_index, fc->FanDisplayName);
   }
 
   return err_success();
@@ -164,7 +164,7 @@ void FanTemperatureControls_Log(const array_of(FanTemperatureControl)* fans, Mod
     for_each_array(array_size_t*, ts_ref, ftc->TemperatureSources) {
       const FS_TemperatureSource* ts = FS_Sensors_Sources_UnRef(*ts_ref);
 
-      Log_Info("Fan #%zd (%s) uses \"%s\" (%s) as temperature source (%s)",
+      Log_Info("Fan #%zu (%s) uses \"%s\" (%s) as temperature source (%s)",
         fan_index,
         model_config->FanConfigurations.data[fan_index].FanDisplayName,
         ts->name,

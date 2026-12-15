@@ -37,7 +37,7 @@ Error ServiceConfig_FromFile(ServiceConfig* service_config, const char* file) {
     goto err;
 
   for_each_array(float*, f, service_config->TargetFanSpeeds) {
-    Trace_Push(trace, "TargetFanSpeeds[%zd]", PTR_DIFF(f, service_config->TargetFanSpeeds.data));
+    Trace_Push(trace, "TargetFanSpeeds[%zu]", PTR_DIFF(f, service_config->TargetFanSpeeds.data));
 
     if (*f > 100.0f) {
       Log_Warn("%s: Value cannot be greater than 100.0", trace->buf);
@@ -53,7 +53,7 @@ Error ServiceConfig_FromFile(ServiceConfig* service_config, const char* file) {
   }
 
   for_each_array(FanTemperatureSourceConfig*, ftsc, service_config->FanTemperatureSources) {
-    Trace_Push(trace, "FanTemperatureSources[%zd]", PTR_DIFF(ftsc, service_config->FanTemperatureSources.data));
+    Trace_Push(trace, "FanTemperatureSources[%zu]", PTR_DIFF(ftsc, service_config->FanTemperatureSources.data));
 
     e = FanTemperatureSourceConfig_ValidateFields(ftsc);
     if (e)

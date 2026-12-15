@@ -164,8 +164,10 @@ static bool EC_Linux_TryReadWord(uint8_t register_, uint16_t* value)
 static bool EC_Linux_TryWriteWord(uint8_t register_, uint16_t value)
 {
   // Byte order: little endian
-
-  value = htole16(value);
+  //
+  // No htole16() here: the bytes are extracted via shifts below, which
+  // already yields the little-endian wire order on any host endianness.
+  // (htole16() would double-swap on big-endian hosts.)
 
   uint8_t msb = (uint8_t) (value >> 8);
   uint8_t lsb = (uint8_t) value;

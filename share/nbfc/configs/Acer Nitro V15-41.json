@@ -6,11 +6,13 @@
   "CriticalTemperature": 95,
   "FanConfigurations": [
     {
-      "ReadRegister": 92,  // 0x5C converted to decimal
-      "WriteRegister": 73, // 0x49 converted to decimal
+      "#": "ReadRegister 0x5C, WriteRegister 0x49, MaxSpeedValue 0x64 (hex converted to decimal)",
+      "#": "ResetRequired: set to false unless you experience issues with fan state after suspend/resume",
+      "ReadRegister": 92,
+      "WriteRegister": 73,
       "MinSpeedValue": 0,
-      "MaxSpeedValue": 100, // Maps to 0x64 (100 decimal)
-      "ResetRequired": false, // Set to false unless you experience issues with fan state after suspend/resume
+      "MaxSpeedValue": 100,
+      "ResetRequired": false,
       "FanSpeedResetValue": 0,
       "TemperatureThresholds": [
         {
@@ -19,8 +21,9 @@
           "FanSpeed": 0.0
         },
         {
+          "#": "Keep fans off until 40C, spin down at 35C",
           "UpThreshold": 40,
-          "DownThreshold": 35, // Keep fans off until 40C, spin down at 35C
+          "DownThreshold": 35,
           "FanSpeed": 0.0
         },
         {
@@ -51,8 +54,9 @@
       ]
     },
     {
-      "ReadRegister": 106, // 0x6A converted to decimal
-      "WriteRegister": 74, // 0x4A converted to decimal
+      "#": "ReadRegister 0x6A, WriteRegister 0x4A (hex converted to decimal)",
+      "ReadRegister": 106,
+      "WriteRegister": 74,
       "MinSpeedValue": 0,
       "MaxSpeedValue": 100,
       "ResetRequired": false,
@@ -98,12 +102,15 @@
   ],
   "RegisterWriteConfigurations": [
     {
+      "#": "Register 0xBE (hex converted to decimal)",
+      "#": "Value: try writing 0x00 to 0xBE (present at Max fan state in dump)",
+      "#": "ResetValue 0xE0: common in dump when not at max fan, for reset on exit/suspend",
       "WriteMode": "Set",
       "WriteOccasion": "OnInitialization",
-      "Register": 190,  // 0xBE converted to decimal
-      "Value": 0,      // Try writing 0x00 to 0xBE (which was present at Max fan state in your dump)
+      "Register": 190,
+      "Value": 0,
       "ResetRequired": true,
-      "ResetValue": 224, // 0xE0, which was common in your dump when not at max fan. This is for reset on exit/suspend.
+      "ResetValue": 224,
       "ResetWriteMode": "Set",
       "Description": "Set EC to manual/enabled control mode"
     }

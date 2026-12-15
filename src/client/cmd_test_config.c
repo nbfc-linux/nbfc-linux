@@ -272,6 +272,7 @@ static Error ConfigTester_Init(ConfigTester* tester, array_of(ConfigFile)* confi
   return err_success();
 }
 
+#if STRICT_CLEANUP
 static void ConfigTester_Free(ConfigTester* tester) {
   Mem_Free(tester->cpu_readings.sensors.data);
   Mem_Free(tester->cpu_readings.readings.data);
@@ -287,6 +288,7 @@ static void ConfigTester_Free(ConfigTester* tester) {
 
   memset(tester, 0, sizeof(ConfigTester));
 }
+#endif
 
 static Error SensorWithReadings_TakeSample(SensorWithReadings* swr) {
   Error e;
