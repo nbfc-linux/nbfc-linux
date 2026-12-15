@@ -1,4 +1,4 @@
-version     = 0.5.6
+version     = 1.0.0
 
 PREFIX      = /usr
 
