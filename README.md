@@ -54,18 +54,18 @@ Installation
 
 | Operating System      | Download                       | Command                                        |
 |-----------------------|--------------------------------|-------------------------------------------------
-| Arch Linux            | [1.0.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.0.0/arch-linux-nbfc-linux-git-1.0.0-1-x86_64.pkg.tar.zst)       | `sudo pacman -U ./arch-linux-nbfc-linux-git-1.0.0-1-x86_64.pkg.tar.zst`         |
-| Debian Trixie         | [1.0.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.0.0/debian-trixie-nbfc-linux_1.0.0_amd64.deb)   | `sudo apt install ./debian-trixie-nbfc-linux_1.0.0_amd64.deb`   |
-| Debian Bookworm       | [1.0.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.0.0/debian-bookworm-nbfc-linux_1.0.0_amd64.deb) | `sudo apt install ./debian-bookworm-nbfc-linux_1.0.0_amd64.deb` |
-| Ubuntu Resolute       | [1.0.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.0.0/ubuntu-resolute-nbfc-linux_1.0.0_amd64.deb) | `sudo apt install ./ubuntu-resolute-nbfc-linux_1.0.0_amd64.deb` |
-| Ubuntu Noble          | [1.0.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.0.0/ubuntu-noble-nbfc-linux_1.0.0_amd64.deb)    | `sudo apt install ./ubuntu-noble-nbfc-linux_1.0.0_amd64.deb`    |
-| Ubuntu Jammy          | [1.0.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.0.0/ubuntu-jammy-nbfc-linux_1.0.0_amd64.deb)    | `sudo apt install ./ubuntu-jammy-nbfc-linux_1.0.0_amd64.deb`    |
-| Linux Mint 22 (Wilma)  | [1.0.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.0.0/linux-mint-22-nbfc-linux_1.0.0_amd64.deb)   | `sudo apt install ./linux-mint-22-nbfc-linux_1.0.0_amd64.deb`   |
-| Linux Mint 21 (Vanessa)| [1.0.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.0.0/linux-mint-21-nbfc-linux_1.0.0_amd64.deb)   | `sudo apt install ./linux-mint-21-nbfc-linux_1.0.0_amd64.deb`   |
-| Fedora 45              | [1.0.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.0.0/fedora-45-nbfc-linux-1.0.0-1.x86_64.rpm)       | `sudo dnf install ./fedora-45-nbfc-linux-1.0.0-1.x86_64.rpm`       |
-| Fedora 44              | [1.0.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.0.0/fedora-44-nbfc-linux-1.0.0-1.x86_64.rpm)       | `sudo dnf install ./fedora-44-nbfc-linux-1.0.0-1.x86_64.rpm`       |
-| Fedora 43              | [1.0.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.0.0/fedora-43-nbfc-linux-1.0.0-1.x86_64.rpm)       | `sudo dnf install ./fedora-43-nbfc-linux-1.0.0-1.x86_64.rpm`       |
-| OpenSuse (Tumbleweed) | [1.0.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.0.0/opensuse-nbfc-linux-1.0.0-1.x86_64.rpm)        | `sudo zypper install ./opensuse-nbfc-linux-1.0.0-1.x86_64.rpm`     |
+| Arch Linux            | [1.1.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.1.0/arch-linux-nbfc-linux-git-1.1.0-1-x86_64.pkg.tar.zst)       | `sudo pacman -U ./arch-linux-nbfc-linux-git-1.1.0-1-x86_64.pkg.tar.zst`         |
+| Debian Trixie         | [1.1.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.1.0/debian-trixie-nbfc-linux_1.1.0_amd64.deb)   | `sudo apt install ./debian-trixie-nbfc-linux_1.1.0_amd64.deb`   |
+| Debian Bookworm       | [1.1.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.1.0/debian-bookworm-nbfc-linux_1.1.0_amd64.deb) | `sudo apt install ./debian-bookworm-nbfc-linux_1.1.0_amd64.deb` |
+| Ubuntu Resolute       | [1.1.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.1.0/ubuntu-resolute-nbfc-linux_1.1.0_amd64.deb) | `sudo apt install ./ubuntu-resolute-nbfc-linux_1.1.0_amd64.deb` |
+| Ubuntu Noble          | [1.1.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.1.0/ubuntu-noble-nbfc-linux_1.1.0_amd64.deb)    | `sudo apt install ./ubuntu-noble-nbfc-linux_1.1.0_amd64.deb`    |
+| Ubuntu Jammy          | [1.1.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.1.0/ubuntu-jammy-nbfc-linux_1.1.0_amd64.deb)    | `sudo apt install ./ubuntu-jammy-nbfc-linux_1.1.0_amd64.deb`    |
+| Linux Mint 22 (Wilma)  | [1.1.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.1.0/linux-mint-22-nbfc-linux_1.1.0_amd64.deb)   | `sudo apt install ./linux-mint-22-nbfc-linux_1.1.0_amd64.deb`   |
+| Linux Mint 21 (Vanessa)| [1.1.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.1.0/linux-mint-21-nbfc-linux_1.1.0_amd64.deb)   | `sudo apt install ./linux-mint-21-nbfc-linux_1.1.0_amd64.deb`   |
+| Fedora 45              | [1.1.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.1.0/fedora-45-nbfc-linux-1.1.0-1.x86_64.rpm)       | `sudo dnf install ./fedora-45-nbfc-linux-1.1.0-1.x86_64.rpm`       |
+| Fedora 44              | [1.1.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.1.0/fedora-44-nbfc-linux-1.1.0-1.x86_64.rpm)       | `sudo dnf install ./fedora-44-nbfc-linux-1.1.0-1.x86_64.rpm`       |
+| Fedora 43              | [1.1.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.1.0/fedora-43-nbfc-linux-1.1.0-1.x86_64.rpm)       | `sudo dnf install ./fedora-43-nbfc-linux-1.1.0-1.x86_64.rpm`       |
+| OpenSuse (Tumbleweed) | [1.1.0](https://github.com/nbfc-linux/nbfc-linux/releases/download/1.1.0/opensuse-nbfc-linux-1.1.0-1.x86_64.rpm)        | `sudo zypper install ./opensuse-nbfc-linux-1.1.0-1.x86_64.rpm`     |
 
 ### Alternative Installation Methods
 
@@ -81,7 +81,7 @@ Installation
   - ensure, that podman is installed
     - docker should work also, but is currently not tested
   - edit [pkgbuilds/rpm/nbfc-linux.spec](./pkgbuilds/rpm/nbfc-linux.spec) and
-    - set wanted Version (e.g. 1.0.0)
+    - set wanted Version (e.g. 1.1.0)
     - set wanted Releasenumber (e.g. 1%{?dist} or 2%{?dist})
   - `./pkgbuilds/rpm/buildNBFC-LINUX`
   - the resulting rpm can be found in [pkgbuilds directory](./pkgbuilds/)
