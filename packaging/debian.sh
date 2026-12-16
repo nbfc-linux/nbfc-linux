@@ -70,3 +70,11 @@ fpm -s dir -t deb \
   --prefix / \
   -C "$DEST_DIR" \
   usr etc
+
+PKG=$(ls | grep -E '^nbfc-linux_.*\.deb$' | head -1)
+
+apt install -y "./$PKG"
+
+nbfc --version
+nbfc_service --version
+ec_probe --version

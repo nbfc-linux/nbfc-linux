@@ -62,3 +62,11 @@ $FPM -s dir -t rpm \
   --prefix / \
   -C "$DEST_DIR" \
   usr etc bin
+
+PKG=$(ls | grep -E '^nbfc-linux-.*\.rpm$' | head -1)
+
+zypper --no-gpg-checks -n install "./$PKG"
+
+nbfc --version
+nbfc_service --version
+ec_probe --version

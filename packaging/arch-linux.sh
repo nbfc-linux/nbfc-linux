@@ -32,3 +32,9 @@ PACKAGE=$(ls | grep pkg.tar.zst | grep -v debug)
 mkdir -p "$SCRIPT_DIR/nbfc-linux"
 
 cp "$PACKAGE" "$SCRIPT_DIR/nbfc-linux"
+
+pacman -U --noconfirm "$SCRIPT_DIR/nbfc-linux/$PACKAGE"
+
+nbfc --version
+nbfc_service --version
+ec_probe --version
