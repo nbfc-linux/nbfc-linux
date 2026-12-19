@@ -1,0 +1,38 @@
+project: nbfc-linux
+builds:
+  - os: debian-trixie
+    family: debian
+    image: docker.io/library/debian:trixie
+  - os: debian-bookworm
+    family: debian
+    image: docker.io/library/debian:bookworm
+  - os: ubuntu-resolute
+    family: debian
+    image: ubuntu:resolute
+  - os: ubuntu-noble
+    family: debian
+    image: ubuntu:noble
+  - os: ubuntu-jammy
+    family: debian
+    image: ubuntu:jammy
+  - os: linux-mint-22
+    family: debian
+    image: docker.io/linuxmintd/mint22-amd64
+  - os: linux-mint-21
+    family: debian
+    image: docker.io/linuxmintd/mint21-amd64
+  - os: fedora-45
+    family: fedora
+    image: registry.fedoraproject.org/fedora:45
+  - os: fedora-44
+    family: fedora
+    image: registry.fedoraproject.org/fedora:44
+  - os: fedora-43
+    family: fedora
+    image: registry.fedoraproject.org/fedora:43
+  - os: opensuse
+    family: opensuse
+    image: registry.opensuse.org/opensuse/tumbleweed:latest
+  - os: arch-linux
+    family: arch-linux
+    image: docker.io/library/archlinux:latest

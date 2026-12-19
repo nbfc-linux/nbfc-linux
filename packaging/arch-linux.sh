@@ -2,13 +2,17 @@
 
 set -e
 
-grep -i "arch linux" /etc/os-release || {
-  echo "Not on Arch Linux";
-  exit 1
-}
+cd "$(dirname "$0")"
 
-SCRIPT_DIR="$(realpath "$(dirname "$0")")"
+osr=/etc/os-release; [ -r "$osr" ] || osr=/usr/lib/os-release
+[ -r "$osr" ] || { echo "Unsupported OS"; exit 1; }
+. "$osr"
+case " ${ID:-} ${ID_LIKE:-} " in
+  *arch*) ;;
+  *) echo "Not on arch"; exit 1 ;;
+esac
 
+# makepkg refuses root; nobody's cwd must be accessible, so build in /tmp, not /root.
 cd /tmp
 
 pacman -Sy
@@ -27,13 +31,15 @@ cd nbfc-linux/pkgbuilds/nbfc-linux-git
 
 runuser -u nobody -- makepkg -d
 
-PACKAGE=$(ls | grep pkg.tar.zst | grep -v debug)
+PKG=$(ls | grep pkg.tar.zst | grep -v debug)
 
-mkdir -p "$SCRIPT_DIR/nbfc-linux"
+OUT_DIR="/root/$(basename "$0" .sh)/packages"
 
-cp "$PACKAGE" "$SCRIPT_DIR/nbfc-linux"
+mkdir -p "$OUT_DIR"
 
-pacman -U --noconfirm "$SCRIPT_DIR/nbfc-linux/$PACKAGE"
+cp "$PKG" "$OUT_DIR"
+
+pacman -U --noconfirm "$OUT_DIR/$PKG"
 
 nbfc --version
 nbfc_service --version
