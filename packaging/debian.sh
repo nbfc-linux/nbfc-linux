@@ -32,11 +32,17 @@ apt install -y --no-install-recommends man-db \
   liblua5.4-dev \
   $LIBXML libxml2-dev
 
-rm -rf nbfc-linux
+# With an argument, build that source tree instead of cloning from GitHub.
+if [ $# -ge 1 ]; then
+  [ -d "$1" ] || { echo "Not a directory: $1"; exit 1; }
+  SRC="$1"
+else
+  rm -rf nbfc-linux
+  git clone https://github.com/nbfc-linux/nbfc-linux
+  SRC=nbfc-linux
+fi
 
-git clone https://github.com/nbfc-linux/nbfc-linux
-
-cd nbfc-linux
+cd "$SRC"
 
 VERSION=$(grep AC_INIT ./configure.ac | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+')
 

@@ -39,6 +39,9 @@ parser.add_argument('--os', action='append',
 parser.add_argument('--dry', action='store_true',
     help='Only print out what would be built')
 
+parser.add_argument('--local', action='store_true',
+    help='Use the local project tree as source instead of cloning from GitHub')
+
 OPTS = parser.parse_args()
 
 if not os.path.isfile(OPTS.config):
@@ -54,6 +57,18 @@ if not isinstance(CONFIG, dict) or not isinstance(CONFIG.get('builds'), list) \
 
 PROJECT = CONFIG['project']
 CONFIG_DIR = os.path.dirname(os.path.abspath(OPTS.config))
+
+if OPTS.local:
+    # --local: use the local project tree (the parent of the YAML file's
+    # directory) as source instead of cloning from GitHub. package() copies
+    # the whole tree into every container; podman cp merges a directory
+    # source into an existing destination as <dest>/<basename>, so the tree
+    # lands at /tmp/<basename of the project root> (see package()).
+    PROJECT_ROOT = os.path.dirname(CONFIG_DIR)
+    LOCAL_SRC = '/tmp/%s' % os.path.basename(PROJECT_ROOT)
+else:
+    PROJECT_ROOT = None
+    LOCAL_SRC = None
 
 def run(*args):
     result = subprocess.run(
@@ -208,9 +223,21 @@ class ProjectBuild:
 
         try:
             self.podman.start()
+
+            args = ['/root/%s' % os.path.basename(self.build_script)]
+
+            if OPTS.local:
+                # Copy the whole working tree (including .git) into the
+                # container. Remove leftovers of earlier runs first: podman cp
+                # merges a directory source into the existing /tmp as
+                # /tmp/<basename>, so a stale tree would nest deeper each run.
+                self.podman.exec('rm', '-rf', LOCAL_SRC)
+                self.podman.cp_to_container(PROJECT_ROOT, '/tmp')
+                args.append(LOCAL_SRC)
+
             # Keep the package manager cache before building (see CACHE_SETTINGS).
             self.podman.exec('sh', '-c', self.exec_before)
-            self.podman.exec('/root/%s' % os.path.basename(self.build_script))
+            self.podman.exec(*args)
         finally:
             self.podman.stop()
 
