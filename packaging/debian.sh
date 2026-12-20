@@ -3,6 +3,7 @@
 DEST_DIR=/tmp/nbfc-linux.build
 
 set -e
+export DEBIAN_FRONTEND=noninteractive
 
 cd "$(dirname "$0")"
 
