@@ -36,3 +36,9 @@ builds:
   - os: arch-linux
     family: arch-linux
     image: docker.io/library/archlinux:latest
+  - os: void
+    family: void
+    image: ghcr.io/void-linux/void-glibc-full:latest
+  - os: alpine
+    family: alpine
+    image: docker.io/library/alpine:latest

@@ -107,6 +107,18 @@ CACHE_SETTINGS = {
     # pacman: keeps all downloads by default (CleanMethod only governs manual
     #   `pacman -Sc`), so there is nothing to disable here.
     'arch-linux': ('/var/cache/pacman/pkg', ''),
+    # xbps: keeps all downloads by default (xbps.conf: cachedir=var/cache/xbps,
+    #   relative to rootdir /), so there is nothing to disable here. Note that
+    #   xbps-src installs its build dependencies through a separate cache
+    #   (hostdir/repocache-<arch>); void.sh points that at the mounted cache
+    #   too (xbps-src -H) so those downloads survive as well.
+    'void': ('/var/cache/xbps', ''),
+    # apk-tools 3: caches repository indexes by default but deletes the
+    #   downloaded package files after installing ("Package cache is not
+    #   enabled."); symlinking /etc/apk/cache to /var/cache/apk turns that
+    #   directory into the package cache, so the mounted cache survives.
+    'alpine': ('/var/cache/apk',
+        'ln -sfn /var/cache/apk /etc/apk/cache'),
 }
 
 # Default package file glob per distribution family.
@@ -115,6 +127,8 @@ PACKAGE_GLOBS = {
     'fedora': '*.rpm',
     'opensuse': '*.rpm',
     'arch-linux': '*.pkg.tar.zst',
+    'void': '*.xbps',
+    'alpine': '*.apk',
 }
 
 def image_cache_subdir(image):

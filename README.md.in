@@ -66,6 +66,8 @@ Installation
 | Fedora 44              | [%TAG%](%FEDORA_44_URL%)       | `sudo dnf install ./%FEDORA_44_PACKAGE%`       |
 | Fedora 43              | [%TAG%](%FEDORA_43_URL%)       | `sudo dnf install ./%FEDORA_43_PACKAGE%`       |
 | OpenSuse (Tumbleweed) | [%TAG%](%OPENSUSE_URL%)        | `sudo zypper install ./%OPENSUSE_PACKAGE%`     |
+| Void Linux             | [%TAG%](%VOID_URL%)            | `sudo xbps-rindex -a ./%VOID_PACKAGE% && sudo xbps-install -y -R . %VOID_PACKAGE%` |
+| Alpine Linux           | [%TAG%](%ALPINE_URL%)          | `sudo apk add --allow-untrusted ./%ALPINE_PACKAGE%` |
 
 ### Alternative Installation Methods
 
