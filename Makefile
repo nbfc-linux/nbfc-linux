@@ -1,4 +1,4 @@
-version     = 1.1.0
+version     = 1.2.0
 
 PREFIX      = /usr
 
@@ -361,6 +361,7 @@ src/nbfc: \
 	src/client/check_root.h \
 	src/client/client_global.h \
 	src/client/cmd_acpi_dump.c \
+	src/client/cmd_addon.c \
 	src/client/cmd_config.c \
 	src/client/cmd_misc.c \
 	src/client/cmd_rate_config.c \

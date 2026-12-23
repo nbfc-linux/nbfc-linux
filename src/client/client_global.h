@@ -82,6 +82,13 @@ enum Option {
   Option_Update_Parallel,
   Option_Update_Quiet,
 
+  // Addon options
+  Option_Addon_Command,
+  Option_Addon_Name,
+  Option_Addon_BuildFromSource,
+  Option_Addon_Complete,
+  Option_Addon_Yes,
+
   // Support options
   Option_Support_UploadFirmware,
   Option_Support_PrintCommand,

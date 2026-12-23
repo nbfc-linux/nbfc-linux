@@ -426,3 +426,20 @@
  "Optional arguments:\n"                                                       \
  "  -h, --help            Show this help message and exit\n"                   \
  ""
+
+#define CLIENT_ADDON_HELP_TEXT                                                 \
+ "Usage: nbfc addon (list | install) [OPTIONS...]\n"                           \
+ "\n"                                                                          \
+ "List and install addons.\n"                                                  \
+ "\n"                                                                          \
+ "  list\n"                                                                    \
+ "    List available addons.\n"                                                \
+ "\n"                                                                          \
+ "  install NAME [--build-from-source] [--yes]\n"                              \
+ "    Download and install the addon package for the current operating system.\n"\
+ "\n"                                                                          \
+ "Optional arguments:\n"                                                       \
+ "  -h, --help            Show this help message and exit\n"                   \
+ "  --build-from-source   Build and install a package from source\n"           \
+ "  -y, --yes             Assume yes for all questions\n"                      \
+ ""

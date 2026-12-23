@@ -87,6 +87,7 @@ const struct cli99_Option Main_CommandLine[] = {
 #include "client/cmd_config.c"
 #include "client/cmd_set.c"
 #include "client/cmd_update.c"
+#include "client/cmd_addon.c"
 #include "client/cmd_show_variable.c"
 #include "client/cmd_misc.c"
 #include "client/cmd_warranty.c"
@@ -110,6 +111,7 @@ const struct cli99_Option Main_CommandLine[] = {
   o("test-config",      TestConfig,       TEST_CONFIG,      TestConfig)    \
   o("acpi-dump",        AcpiDump,         ACPI_DUMP,        AcpiDump)      \
   o("update",           Update,           UPDATE,           Update)        \
+  o("addon",            Addon,            ADDON,            Addon)         \
   o("wait-for-hwmon",   Wait_For_Hwmon,   WAIT_FOR_HWMON,   Main)          \
   o("get-model-name",   Get_Model_Name,   GET_MODEL,        Main)          \
   o("complete-fans",    Complete_Fans,    COMPLETE_FANS,    Main)          \
@@ -408,6 +410,30 @@ int main(int argc, char* const argv[]) {
       break;
 
     // ========================================================================
+    // Addon options
+    // ========================================================================
+
+    case Option_Addon_Command:
+      Addon_Options.command = Addon_Command_FromString(p.optarg);
+      break;
+
+    case Option_Addon_Name:
+      Addon_Options.name = p.optarg;
+      break;
+
+    case Option_Addon_BuildFromSource:
+      Addon_Options.build_from_source = true;
+      break;
+
+    case Option_Addon_Complete:
+      Addon_Options.complete = true;
+      break;
+
+    case Option_Addon_Yes:
+      Addon_Options.yes = true;
+      break;
+
+    // ========================================================================
     // Start/Restart options
     // ========================================================================
 
@@ -649,6 +675,7 @@ int main(int argc, char* const argv[]) {
   case Command_Status:            return Status();
   case Command_Sensors:           return Sensors();
   case Command_Update:            return Update();
+  case Command_Addon:             return Addon();
   case Command_Wait_For_Hwmon:    return WaitForHwmon();
   case Command_Get_Model_Name:    return GetModelName();
   case Command_ShowVariable:      return ShowVariable();

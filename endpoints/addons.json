@@ -1,0 +1,1204 @@
+{
+  "Addons": [
+    {
+      "Name": "cinnamon-applet-nbfc",
+      "Description": "Cinnamon applet for NBFC-Linux",
+      "Version": "1.0.0",
+      "PostInstallComment": "Add the applet via right-click on the panel -> 'Add applets to the panel', then enable 'NBFC Linux'.",
+      "Packages": [
+        {
+          "ID": "debian",
+          "VERSION_ID": "13",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/debian-trixie-cinnamon-applet-nbfc_1.0.0_all.deb",
+          "Command": "apt install -y ./debian-trixie-cinnamon-applet-nbfc_1.0.0_all.deb"
+        },
+        {
+          "ID": "debian",
+          "VERSION_ID": "12",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/debian-bookworm-cinnamon-applet-nbfc_1.0.0_all.deb",
+          "Command": "apt install -y ./debian-bookworm-cinnamon-applet-nbfc_1.0.0_all.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "22.04",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/ubuntu-jammy-cinnamon-applet-nbfc_1.0.0_all.deb",
+          "Command": "apt install -y ./ubuntu-jammy-cinnamon-applet-nbfc_1.0.0_all.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "24.04",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/ubuntu-noble-cinnamon-applet-nbfc_1.0.0_all.deb",
+          "Command": "apt install -y ./ubuntu-noble-cinnamon-applet-nbfc_1.0.0_all.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "26.04",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/ubuntu-resolute-cinnamon-applet-nbfc_1.0.0_all.deb",
+          "Command": "apt install -y ./ubuntu-resolute-cinnamon-applet-nbfc_1.0.0_all.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "21",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/linux-mint-21-cinnamon-applet-nbfc_1.0.0_all.deb",
+          "Command": "apt install -y ./linux-mint-21-cinnamon-applet-nbfc_1.0.0_all.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "22",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/linux-mint-22-cinnamon-applet-nbfc_1.0.0_all.deb",
+          "Command": "apt install -y ./linux-mint-22-cinnamon-applet-nbfc_1.0.0_all.deb"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "45",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/fedora-45-cinnamon-applet-nbfc-1.0.0-1.noarch.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-45-cinnamon-applet-nbfc-1.0.0-1.noarch.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "44",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/fedora-44-cinnamon-applet-nbfc-1.0.0-1.noarch.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-44-cinnamon-applet-nbfc-1.0.0-1.noarch.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "43",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/fedora-43-cinnamon-applet-nbfc-1.0.0-1.noarch.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-43-cinnamon-applet-nbfc-1.0.0-1.noarch.rpm"
+        },
+        {
+          "ID": "opensuse-tumbleweed",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/opensuse-cinnamon-applet-nbfc-1.0.0-1.noarch.rpm",
+          "Command": "zypper -n install --allow-unsigned-rpm ./opensuse-cinnamon-applet-nbfc-1.0.0-1.noarch.rpm"
+        },
+        {
+          "ID": "arch",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/arch-linux-cinnamon-applet-nbfc-git-1.0.0-1-any.pkg.tar.zst",
+          "Command": "pacman -U --noconfirm arch-linux-cinnamon-applet-nbfc-git-1.0.0-1-any.pkg.tar.zst"
+        },
+        {
+          "ID": "void",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/void-cinnamon-applet-nbfc-1.0.0_1.x86_64.xbps",
+          "Command": "xbps-install -y -R . cinnamon-applet-nbfc"
+        },
+        {
+          "ID": "alpine",
+          "URL": "https://github.com/nbfc-linux/cinnamon-applet-nbfc/releases/download/1.0.0/alpine-cinnamon-applet-nbfc-1.0.0-r0.apk",
+          "Command": "apk add --allow-untrusted ./alpine-cinnamon-applet-nbfc-1.0.0-r0.apk"
+        }
+      ],
+      "Generic": [
+        {
+          "ID_LIKE_REGEX": "debian|ubuntu",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/cinnamon-applet-nbfc/main/packaging/debian.sh",
+          "Command": "./debian.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "fedora",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/cinnamon-applet-nbfc/main/packaging/fedora.sh",
+          "Command": "./fedora.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "opensuse",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/cinnamon-applet-nbfc/main/packaging/opensuse.sh",
+          "Command": "./opensuse.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "arch",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/cinnamon-applet-nbfc/main/packaging/arch-linux.sh",
+          "Command": "./arch-linux.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "void",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/cinnamon-applet-nbfc/main/packaging/void.sh",
+          "Command": "./void.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "alpine",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/cinnamon-applet-nbfc/main/packaging/alpine.sh",
+          "Command": "./alpine.sh --install"
+        }
+      ]
+    },
+    {
+      "Name": "gnome-shell-extension-nbfc",
+      "Description": "GNOME Shell extension for NBFC-Linux",
+      "Version": "1.1.0",
+      "PostInstallComment": "Enable the extension: gnome-extensions enable nbfc-linux@localhost",
+      "Packages": [
+        {
+          "ID": "debian",
+          "VERSION_ID": "13",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/debian-trixie-gnome-shell-extension-nbfc_1.1.0_all.deb",
+          "Command": "apt install -y ./debian-trixie-gnome-shell-extension-nbfc_1.1.0_all.deb"
+        },
+        {
+          "ID": "debian",
+          "VERSION_ID": "12",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/debian-bookworm-gnome-shell-extension-nbfc_1.1.0_all.deb",
+          "Command": "apt install -y ./debian-bookworm-gnome-shell-extension-nbfc_1.1.0_all.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "22.04",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/ubuntu-jammy-gnome-shell-extension-nbfc_1.1.0_all.deb",
+          "Command": "apt install -y ./ubuntu-jammy-gnome-shell-extension-nbfc_1.1.0_all.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "24.04",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/ubuntu-noble-gnome-shell-extension-nbfc_1.1.0_all.deb",
+          "Command": "apt install -y ./ubuntu-noble-gnome-shell-extension-nbfc_1.1.0_all.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "26.04",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/ubuntu-resolute-gnome-shell-extension-nbfc_1.1.0_all.deb",
+          "Command": "apt install -y ./ubuntu-resolute-gnome-shell-extension-nbfc_1.1.0_all.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "21",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/linux-mint-21-gnome-shell-extension-nbfc_1.1.0_all.deb",
+          "Command": "apt install -y ./linux-mint-21-gnome-shell-extension-nbfc_1.1.0_all.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "22",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/linux-mint-22-gnome-shell-extension-nbfc_1.1.0_all.deb",
+          "Command": "apt install -y ./linux-mint-22-gnome-shell-extension-nbfc_1.1.0_all.deb"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "45",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/fedora-45-gnome-shell-extension-nbfc-1.1.0-1.noarch.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-45-gnome-shell-extension-nbfc-1.1.0-1.noarch.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "44",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/fedora-44-gnome-shell-extension-nbfc-1.1.0-1.noarch.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-44-gnome-shell-extension-nbfc-1.1.0-1.noarch.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "43",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/fedora-43-gnome-shell-extension-nbfc-1.1.0-1.noarch.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-43-gnome-shell-extension-nbfc-1.1.0-1.noarch.rpm"
+        },
+        {
+          "ID": "opensuse-tumbleweed",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/opensuse-gnome-shell-extension-nbfc-1.1.0-1.noarch.rpm",
+          "Command": "zypper -n install --allow-unsigned-rpm ./opensuse-gnome-shell-extension-nbfc-1.1.0-1.noarch.rpm"
+        },
+        {
+          "ID": "arch",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/arch-linux-gnome-shell-extension-nbfc-git-1.1.0-1-any.pkg.tar.zst",
+          "Command": "pacman -U --noconfirm arch-linux-gnome-shell-extension-nbfc-git-1.1.0-1-any.pkg.tar.zst"
+        },
+        {
+          "ID": "void",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/void-gnome-shell-extension-nbfc-1.1.0_1.x86_64.xbps",
+          "Command": "xbps-install -y -R . gnome-shell-extension-nbfc"
+        },
+        {
+          "ID": "alpine",
+          "URL": "https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.1.0/alpine-gnome-shell-extension-nbfc-1.1.0-r0.apk",
+          "Command": "apk add --allow-untrusted ./alpine-gnome-shell-extension-nbfc-1.1.0-r0.apk"
+        }
+      ],
+      "Generic": [
+        {
+          "ID_LIKE_REGEX": "debian|ubuntu",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/gnome-shell-extension-nbfc/main/packaging/debian.sh",
+          "Command": "./debian.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "fedora",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/gnome-shell-extension-nbfc/main/packaging/fedora.sh",
+          "Command": "./fedora.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "opensuse",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/gnome-shell-extension-nbfc/main/packaging/opensuse.sh",
+          "Command": "./opensuse.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "arch",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/gnome-shell-extension-nbfc/main/packaging/arch-linux.sh",
+          "Command": "./arch-linux.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "void",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/gnome-shell-extension-nbfc/main/packaging/void.sh",
+          "Command": "./void.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "alpine",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/gnome-shell-extension-nbfc/main/packaging/alpine.sh",
+          "Command": "./alpine.sh --install"
+        }
+      ]
+    },
+    {
+      "Name": "mate-applet-nbfc",
+      "Description": "Mate applet for NBFC-Linux",
+      "Version": "1.0.0",
+      "PostInstallComment": "Restart the MATE panel (killall mate-panel; mate-panel &), then right-click -> Add to Panel -> NBFC.",
+      "Packages": [
+        {
+          "ID": "debian",
+          "VERSION_ID": "13",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/debian-trixie-mate-applet-nbfc_1.0.0_amd64.deb",
+          "Command": "apt install -y ./debian-trixie-mate-applet-nbfc_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "debian",
+          "VERSION_ID": "12",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/debian-bookworm-mate-applet-nbfc_1.0.0_amd64.deb",
+          "Command": "apt install -y ./debian-bookworm-mate-applet-nbfc_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "22.04",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/ubuntu-jammy-mate-applet-nbfc_1.0.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-jammy-mate-applet-nbfc_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "24.04",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/ubuntu-noble-mate-applet-nbfc_1.0.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-noble-mate-applet-nbfc_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "26.04",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/ubuntu-resolute-mate-applet-nbfc_1.0.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-resolute-mate-applet-nbfc_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "21",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/linux-mint-21-mate-applet-nbfc_1.0.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-21-mate-applet-nbfc_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "22",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/linux-mint-22-mate-applet-nbfc_1.0.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-22-mate-applet-nbfc_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "45",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/fedora-45-mate-applet-nbfc-1.0.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-45-mate-applet-nbfc-1.0.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "44",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/fedora-44-mate-applet-nbfc-1.0.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-44-mate-applet-nbfc-1.0.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "43",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/fedora-43-mate-applet-nbfc-1.0.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-43-mate-applet-nbfc-1.0.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "opensuse-tumbleweed",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/opensuse-mate-applet-nbfc-1.0.0-1.x86_64.rpm",
+          "Command": "zypper -n install --allow-unsigned-rpm ./opensuse-mate-applet-nbfc-1.0.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "arch",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/arch-linux-mate-applet-nbfc-git-1.0.0-1-x86_64.pkg.tar.zst",
+          "Command": "pacman -U --noconfirm arch-linux-mate-applet-nbfc-git-1.0.0-1-x86_64.pkg.tar.zst"
+        },
+        {
+          "ID": "void",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/void-mate-applet-nbfc-1.0.0_1.x86_64.xbps",
+          "Command": "xbps-install -y -R . mate-applet-nbfc"
+        },
+        {
+          "ID": "alpine",
+          "URL": "https://github.com/nbfc-linux/mate-applet-nbfc/releases/download/1.0.0/alpine-mate-applet-nbfc-1.0.0-r0.apk",
+          "Command": "apk add --allow-untrusted ./alpine-mate-applet-nbfc-1.0.0-r0.apk"
+        }
+      ],
+      "Generic": [
+        {
+          "ID_LIKE_REGEX": "debian|ubuntu",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/mate-applet-nbfc/main/packaging/debian.sh",
+          "Command": "./debian.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "fedora",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/mate-applet-nbfc/main/packaging/fedora.sh",
+          "Command": "./fedora.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "opensuse",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/mate-applet-nbfc/main/packaging/opensuse.sh",
+          "Command": "./opensuse.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "arch",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/mate-applet-nbfc/main/packaging/arch-linux.sh",
+          "Command": "./arch-linux.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "void",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/mate-applet-nbfc/main/packaging/void.sh",
+          "Command": "./void.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "alpine",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/mate-applet-nbfc/main/packaging/alpine.sh",
+          "Command": "./alpine.sh --install"
+        }
+      ]
+    },
+    {
+      "Name": "nbfc-gtk",
+      "Description": "GUI for NBFC-Linux based on GTK",
+      "Version": "1.1.0",
+      "PostInstallComment": "",
+      "Packages": [
+        {
+          "ID": "debian",
+          "VERSION_ID": "13",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/debian-trixie-nbfc-gtk_1.1.0_amd64.deb",
+          "Command": "apt install -y ./debian-trixie-nbfc-gtk_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "debian",
+          "VERSION_ID": "12",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/debian-bookworm-nbfc-gtk_1.1.0_amd64.deb",
+          "Command": "apt install -y ./debian-bookworm-nbfc-gtk_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "22.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/ubuntu-jammy-nbfc-gtk_1.1.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-jammy-nbfc-gtk_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "24.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/ubuntu-noble-nbfc-gtk_1.1.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-noble-nbfc-gtk_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "26.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/ubuntu-resolute-nbfc-gtk_1.1.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-resolute-nbfc-gtk_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "21",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/linux-mint-21-nbfc-gtk_1.1.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-21-nbfc-gtk_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "22",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/linux-mint-22-nbfc-gtk_1.1.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-22-nbfc-gtk_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "45",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/fedora-45-nbfc-gtk-1.1.0-1.noarch.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-45-nbfc-gtk-1.1.0-1.noarch.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "44",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/fedora-44-nbfc-gtk-1.1.0-1.noarch.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-44-nbfc-gtk-1.1.0-1.noarch.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "43",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/fedora-43-nbfc-gtk-1.1.0-1.noarch.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-43-nbfc-gtk-1.1.0-1.noarch.rpm"
+        },
+        {
+          "ID": "opensuse-tumbleweed",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/opensuse-nbfc-gtk-1.1.0-1.noarch.rpm",
+          "Command": "zypper -n install --allow-unsigned-rpm ./opensuse-nbfc-gtk-1.1.0-1.noarch.rpm"
+        },
+        {
+          "ID": "arch",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/arch-linux-nbfc-gtk-git-1.1.0-1-any.pkg.tar.zst",
+          "Command": "pacman -U --noconfirm arch-linux-nbfc-gtk-git-1.1.0-1-any.pkg.tar.zst"
+        },
+        {
+          "ID": "void",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/void-nbfc-gtk-1.1.0_1.x86_64.xbps",
+          "Command": "xbps-install -y -R . nbfc-gtk"
+        },
+        {
+          "ID": "alpine",
+          "URL": "https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/alpine-nbfc-gtk-1.1.0-r0.apk",
+          "Command": "apk add --allow-untrusted ./alpine-nbfc-gtk-1.1.0-r0.apk"
+        }
+      ],
+      "Generic": [
+        {
+          "ID_LIKE_REGEX": "debian|ubuntu",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-gtk/main/packaging/debian.sh",
+          "Command": "./debian.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "fedora",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-gtk/main/packaging/fedora.sh",
+          "Command": "./fedora.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "opensuse",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-gtk/main/packaging/opensuse.sh",
+          "Command": "./opensuse.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "arch",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-gtk/main/packaging/arch-linux.sh",
+          "Command": "./arch-linux.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "void",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-gtk/main/packaging/void.sh",
+          "Command": "./void.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "alpine",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-gtk/main/packaging/alpine.sh",
+          "Command": "./alpine.sh --install"
+        }
+      ]
+    },
+    {
+      "Name": "nbfc-lxqt-tray",
+      "Description": "LxQt Panel Plugin for NBFC-Linux",
+      "Version": "1.0.0",
+      "PostInstallComment": "Restart the panel (lxqt-panel -q & lxqt-panel &), then add 'NBFC' via Panel preferences -> Add plugins.",
+      "Packages": [
+        {
+          "ID": "debian",
+          "VERSION_ID": "13",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/debian-trixie-nbfc-lxqt-tray_1.0.0_amd64.deb",
+          "Command": "apt install -y ./debian-trixie-nbfc-lxqt-tray_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "debian",
+          "VERSION_ID": "12",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/debian-bookworm-nbfc-lxqt-tray_1.0.0_amd64.deb",
+          "Command": "apt install -y ./debian-bookworm-nbfc-lxqt-tray_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "22.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/ubuntu-jammy-nbfc-lxqt-tray_1.0.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-jammy-nbfc-lxqt-tray_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "24.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/ubuntu-noble-nbfc-lxqt-tray_1.0.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-noble-nbfc-lxqt-tray_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "26.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/ubuntu-resolute-nbfc-lxqt-tray_1.0.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-resolute-nbfc-lxqt-tray_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "21",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/linux-mint-21-nbfc-lxqt-tray_1.0.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-21-nbfc-lxqt-tray_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "22",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/linux-mint-22-nbfc-lxqt-tray_1.0.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-22-nbfc-lxqt-tray_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "45",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/fedora-45-nbfc-lxqt-tray-1.0.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-45-nbfc-lxqt-tray-1.0.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "44",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/fedora-44-nbfc-lxqt-tray-1.0.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-44-nbfc-lxqt-tray-1.0.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "43",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/fedora-43-nbfc-lxqt-tray-1.0.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-43-nbfc-lxqt-tray-1.0.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "opensuse-tumbleweed",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/opensuse-nbfc-lxqt-tray-1.0.0-1.x86_64.rpm",
+          "Command": "zypper -n install --allow-unsigned-rpm ./opensuse-nbfc-lxqt-tray-1.0.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "arch",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/arch-linux-nbfc-lxqt-tray-git-1.0.0-1-x86_64.pkg.tar.zst",
+          "Command": "pacman -U --noconfirm arch-linux-nbfc-lxqt-tray-git-1.0.0-1-x86_64.pkg.tar.zst"
+        },
+        {
+          "ID": "void",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/void-nbfc-lxqt-tray-1.0.0_1.x86_64.xbps",
+          "Command": "xbps-install -y -R . nbfc-lxqt-tray"
+        },
+        {
+          "ID": "alpine",
+          "URL": "https://github.com/nbfc-linux/nbfc-lxqt-tray/releases/download/1.0.0/alpine-nbfc-lxqt-tray-1.0.0-r0.apk",
+          "Command": "apk add --allow-untrusted ./alpine-nbfc-lxqt-tray-1.0.0-r0.apk"
+        }
+      ],
+      "Generic": [
+        {
+          "ID_LIKE_REGEX": "debian|ubuntu",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-lxqt-tray/main/packaging/debian.sh",
+          "Command": "./debian.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "fedora",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-lxqt-tray/main/packaging/fedora.sh",
+          "Command": "./fedora.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "opensuse",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-lxqt-tray/main/packaging/opensuse.sh",
+          "Command": "./opensuse.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "arch",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-lxqt-tray/main/packaging/arch-linux.sh",
+          "Command": "./arch-linux.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "void",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-lxqt-tray/main/packaging/void.sh",
+          "Command": "./void.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "alpine",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-lxqt-tray/main/packaging/alpine.sh",
+          "Command": "./alpine.sh --install"
+        }
+      ]
+    },
+    {
+      "Name": "nbfc-plasma",
+      "Description": "Plasma applet for NBFC-Linux",
+      "Version": "0.2.0",
+      "PostInstallComment": "Right-click the task bar -> 'Add Widgets' -> search for 'NBFC'.",
+      "Packages": [
+        {
+          "ID": "debian",
+          "VERSION_ID": "13",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/debian-trixie-nbfc-plasma_0.2.0_amd64.deb",
+          "Command": "apt install -y ./debian-trixie-nbfc-plasma_0.2.0_amd64.deb"
+        },
+        {
+          "ID": "debian",
+          "VERSION_ID": "12",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/debian-bookworm-nbfc-plasma_0.2.0_amd64.deb",
+          "Command": "apt install -y ./debian-bookworm-nbfc-plasma_0.2.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "22.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/ubuntu-jammy-nbfc-plasma_0.2.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-jammy-nbfc-plasma_0.2.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "24.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/ubuntu-noble-nbfc-plasma_0.2.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-noble-nbfc-plasma_0.2.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "26.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/ubuntu-resolute-nbfc-plasma_0.2.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-resolute-nbfc-plasma_0.2.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "21",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/linux-mint-21-nbfc-plasma_0.2.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-21-nbfc-plasma_0.2.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "22",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/linux-mint-22-nbfc-plasma_0.2.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-22-nbfc-plasma_0.2.0_amd64.deb"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "45",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/fedora-45-nbfc-plasma-0.2.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-45-nbfc-plasma-0.2.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "44",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/fedora-44-nbfc-plasma-0.2.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-44-nbfc-plasma-0.2.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "43",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/fedora-43-nbfc-plasma-0.2.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-43-nbfc-plasma-0.2.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "opensuse-tumbleweed",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/opensuse-nbfc-plasma-0.2.0-1.x86_64.rpm",
+          "Command": "zypper -n install --allow-unsigned-rpm ./opensuse-nbfc-plasma-0.2.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "arch",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/arch-linux-nbfc-plasma-git-0.2.0-1-x86_64.pkg.tar.zst",
+          "Command": "pacman -U --noconfirm arch-linux-nbfc-plasma-git-0.2.0-1-x86_64.pkg.tar.zst"
+        },
+        {
+          "ID": "void",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/void-nbfc-plasma-0.2.0_1.x86_64.xbps",
+          "Command": "xbps-install -y -R . nbfc-plasma"
+        },
+        {
+          "ID": "alpine",
+          "URL": "https://github.com/nbfc-linux/nbfc-plasma/releases/download/0.2.0/alpine-nbfc-plasma-0.2.0-r0.apk",
+          "Command": "apk add --allow-untrusted ./alpine-nbfc-plasma-0.2.0-r0.apk"
+        }
+      ],
+      "Generic": [
+        {
+          "ID_LIKE_REGEX": "debian|ubuntu",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-plasma/main/packaging/debian.sh",
+          "Command": "./debian.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "fedora",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-plasma/main/packaging/fedora.sh",
+          "Command": "./fedora.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "opensuse",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-plasma/main/packaging/opensuse.sh",
+          "Command": "./opensuse.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "arch",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-plasma/main/packaging/arch-linux.sh",
+          "Command": "./arch-linux.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "void",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-plasma/main/packaging/void.sh",
+          "Command": "./void.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "alpine",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-plasma/main/packaging/alpine.sh",
+          "Command": "./alpine.sh --install"
+        }
+      ]
+    },
+    {
+      "Name": "nbfc-qt",
+      "Description": "GUI for NBFC-Linux based on Qt5",
+      "Version": "1.2.0",
+      "PostInstallComment": "",
+      "Packages": [
+        {
+          "ID": "debian",
+          "VERSION_ID": "13",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/debian-trixie-nbfc-qt_1.2.0_amd64.deb",
+          "Command": "apt install -y ./debian-trixie-nbfc-qt_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "debian",
+          "VERSION_ID": "12",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/debian-bookworm-nbfc-qt_1.2.0_amd64.deb",
+          "Command": "apt install -y ./debian-bookworm-nbfc-qt_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "22.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/ubuntu-jammy-nbfc-qt_1.2.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-jammy-nbfc-qt_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "24.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/ubuntu-noble-nbfc-qt_1.2.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-noble-nbfc-qt_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "26.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/ubuntu-resolute-nbfc-qt_1.2.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-resolute-nbfc-qt_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "21",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/linux-mint-21-nbfc-qt_1.2.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-21-nbfc-qt_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "22",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/linux-mint-22-nbfc-qt_1.2.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-22-nbfc-qt_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "45",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/fedora-45-nbfc-qt-1.2.0-1.noarch.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-45-nbfc-qt-1.2.0-1.noarch.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "44",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/fedora-44-nbfc-qt-1.2.0-1.noarch.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-44-nbfc-qt-1.2.0-1.noarch.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "43",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/fedora-43-nbfc-qt-1.2.0-1.noarch.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-43-nbfc-qt-1.2.0-1.noarch.rpm"
+        },
+        {
+          "ID": "opensuse-tumbleweed",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/opensuse-nbfc-qt-1.2.0-1.noarch.rpm",
+          "Command": "zypper -n install --allow-unsigned-rpm ./opensuse-nbfc-qt-1.2.0-1.noarch.rpm"
+        },
+        {
+          "ID": "arch",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/arch-linux-nbfc-qt-git-1.2.0-1-any.pkg.tar.zst",
+          "Command": "pacman -U --noconfirm arch-linux-nbfc-qt-git-1.2.0-1-any.pkg.tar.zst"
+        },
+        {
+          "ID": "void",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/void-nbfc-qt-1.2.0_1.x86_64.xbps",
+          "Command": "xbps-install -y -R . nbfc-qt"
+        },
+        {
+          "ID": "alpine",
+          "URL": "https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/alpine-nbfc-qt-1.2.0-r0.apk",
+          "Command": "apk add --allow-untrusted ./alpine-nbfc-qt-1.2.0-r0.apk"
+        }
+      ],
+      "Generic": [
+        {
+          "ID_LIKE_REGEX": "debian|ubuntu",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-qt/main/packaging/debian.sh",
+          "Command": "./debian.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "fedora",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-qt/main/packaging/fedora.sh",
+          "Command": "./fedora.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "opensuse",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-qt/main/packaging/opensuse.sh",
+          "Command": "./opensuse.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "arch",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-qt/main/packaging/arch-linux.sh",
+          "Command": "./arch-linux.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "void",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-qt/main/packaging/void.sh",
+          "Command": "./void.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "alpine",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-qt/main/packaging/alpine.sh",
+          "Command": "./alpine.sh --install"
+        }
+      ]
+    },
+    {
+      "Name": "nbfc-tray",
+      "Description": "Panel Plugin for NBFC-Linux",
+      "Version": "1.2.0",
+      "PostInstallComment": "",
+      "Packages": [
+        {
+          "ID": "debian",
+          "VERSION_ID": "13",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/debian-trixie-nbfc-tray_1.2.0_amd64.deb",
+          "Command": "apt install -y ./debian-trixie-nbfc-tray_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "debian",
+          "VERSION_ID": "12",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/debian-bookworm-nbfc-tray_1.2.0_amd64.deb",
+          "Command": "apt install -y ./debian-bookworm-nbfc-tray_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "22.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/ubuntu-jammy-nbfc-tray_1.2.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-jammy-nbfc-tray_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "24.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/ubuntu-noble-nbfc-tray_1.2.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-noble-nbfc-tray_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "26.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/ubuntu-resolute-nbfc-tray_1.2.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-resolute-nbfc-tray_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "21",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/linux-mint-21-nbfc-tray_1.2.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-21-nbfc-tray_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "22",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/linux-mint-22-nbfc-tray_1.2.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-22-nbfc-tray_1.2.0_amd64.deb"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "45",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/fedora-45-nbfc-tray-1.2.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-45-nbfc-tray-1.2.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "44",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/fedora-44-nbfc-tray-1.2.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-44-nbfc-tray-1.2.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "43",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/fedora-43-nbfc-tray-1.2.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-43-nbfc-tray-1.2.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "opensuse-tumbleweed",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/opensuse-nbfc-tray-1.2.0-1.x86_64.rpm",
+          "Command": "zypper -n install --allow-unsigned-rpm ./opensuse-nbfc-tray-1.2.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "arch",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/arch-linux-nbfc-tray-git-1.2.0-1-x86_64.pkg.tar.zst",
+          "Command": "pacman -U --noconfirm arch-linux-nbfc-tray-git-1.2.0-1-x86_64.pkg.tar.zst"
+        },
+        {
+          "ID": "void",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/void-nbfc-tray-1.2.0_1.x86_64.xbps",
+          "Command": "xbps-install -y -R . nbfc-tray"
+        },
+        {
+          "ID": "alpine",
+          "URL": "https://github.com/nbfc-linux/nbfc-tray/releases/download/1.2.0/alpine-nbfc-tray-1.2.0-r0.apk",
+          "Command": "apk add --allow-untrusted ./alpine-nbfc-tray-1.2.0-r0.apk"
+        }
+      ],
+      "Generic": [
+        {
+          "ID_LIKE_REGEX": "debian|ubuntu",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-tray/main/packaging/debian.sh",
+          "Command": "./debian.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "fedora",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-tray/main/packaging/fedora.sh",
+          "Command": "./fedora.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "opensuse",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-tray/main/packaging/opensuse.sh",
+          "Command": "./opensuse.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "arch",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-tray/main/packaging/arch-linux.sh",
+          "Command": "./arch-linux.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "void",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-tray/main/packaging/void.sh",
+          "Command": "./void.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "alpine",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-tray/main/packaging/alpine.sh",
+          "Command": "./alpine.sh --install"
+        }
+      ]
+    },
+    {
+      "Name": "nbfc-xfce4-tray",
+      "Description": "XFCE4 Panel Plugin for NBFC-Linux",
+      "Version": "1.1.0",
+      "PostInstallComment": "Restart the panel (xfce4-panel -r), then right-click -> Panel -> Add new items -> NBFC.",
+      "Packages": [
+        {
+          "ID": "debian",
+          "VERSION_ID": "13",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/debian-trixie-nbfc-xfce4-tray_1.1.0_amd64.deb",
+          "Command": "apt install -y ./debian-trixie-nbfc-xfce4-tray_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "debian",
+          "VERSION_ID": "12",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/debian-bookworm-nbfc-xfce4-tray_1.1.0_amd64.deb",
+          "Command": "apt install -y ./debian-bookworm-nbfc-xfce4-tray_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "22.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/ubuntu-jammy-nbfc-xfce4-tray_1.1.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-jammy-nbfc-xfce4-tray_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "24.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/ubuntu-noble-nbfc-xfce4-tray_1.1.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-noble-nbfc-xfce4-tray_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "26.04",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/ubuntu-resolute-nbfc-xfce4-tray_1.1.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-resolute-nbfc-xfce4-tray_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "21",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/linux-mint-21-nbfc-xfce4-tray_1.1.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-21-nbfc-xfce4-tray_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "22",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/linux-mint-22-nbfc-xfce4-tray_1.1.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-22-nbfc-xfce4-tray_1.1.0_amd64.deb"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "45",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/fedora-45-nbfc-xfce4-tray-1.1.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-45-nbfc-xfce4-tray-1.1.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "44",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/fedora-44-nbfc-xfce4-tray-1.1.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-44-nbfc-xfce4-tray-1.1.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "43",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/fedora-43-nbfc-xfce4-tray-1.1.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-43-nbfc-xfce4-tray-1.1.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "opensuse-tumbleweed",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/opensuse-nbfc-xfce4-tray-1.1.0-1.x86_64.rpm",
+          "Command": "zypper -n install --allow-unsigned-rpm ./opensuse-nbfc-xfce4-tray-1.1.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "arch",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/arch-linux-nbfc-xfce4-tray-git-1.1.0-1-x86_64.pkg.tar.zst",
+          "Command": "pacman -U --noconfirm arch-linux-nbfc-xfce4-tray-git-1.1.0-1-x86_64.pkg.tar.zst"
+        },
+        {
+          "ID": "void",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/void-nbfc-xfce4-tray-1.1.0_1.x86_64.xbps",
+          "Command": "xbps-install -y -R . nbfc-xfce4-tray"
+        },
+        {
+          "ID": "alpine",
+          "URL": "https://github.com/nbfc-linux/nbfc-xfce4-tray/releases/download/1.1.0/alpine-nbfc-xfce4-tray-1.1.0-r0.apk",
+          "Command": "apk add --allow-untrusted ./alpine-nbfc-xfce4-tray-1.1.0-r0.apk"
+        }
+      ],
+      "Generic": [
+        {
+          "ID_LIKE_REGEX": "debian|ubuntu",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-xfce4-tray/main/packaging/debian.sh",
+          "Command": "./debian.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "fedora",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-xfce4-tray/main/packaging/fedora.sh",
+          "Command": "./fedora.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "opensuse",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-xfce4-tray/main/packaging/opensuse.sh",
+          "Command": "./opensuse.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "arch",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-xfce4-tray/main/packaging/arch-linux.sh",
+          "Command": "./arch-linux.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "void",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-xfce4-tray/main/packaging/void.sh",
+          "Command": "./void.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "alpine",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/nbfc-xfce4-tray/main/packaging/alpine.sh",
+          "Command": "./alpine.sh --install"
+        }
+      ]
+    },
+    {
+      "Name": "waybar-nbfc",
+      "Description": "Waybar module for NBFC-Linux",
+      "Version": "1.0.0",
+      "PostInstallComment": "Add the module to ~/.config/waybar/config.jsonc, then restart Waybar.",
+      "Packages": [
+        {
+          "ID": "debian",
+          "VERSION_ID": "13",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/debian-trixie-nbfc-waybar_1.0.0_amd64.deb",
+          "Command": "apt install -y ./debian-trixie-nbfc-waybar_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "debian",
+          "VERSION_ID": "12",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/debian-bookworm-nbfc-waybar_1.0.0_amd64.deb",
+          "Command": "apt install -y ./debian-bookworm-nbfc-waybar_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "22.04",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/ubuntu-jammy-nbfc-waybar_1.0.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-jammy-nbfc-waybar_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "24.04",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/ubuntu-noble-nbfc-waybar_1.0.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-noble-nbfc-waybar_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "ubuntu",
+          "VERSION_ID": "26.04",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/ubuntu-resolute-nbfc-waybar_1.0.0_amd64.deb",
+          "Command": "apt install -y ./ubuntu-resolute-nbfc-waybar_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "21",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/linux-mint-21-nbfc-waybar_1.0.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-21-nbfc-waybar_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "linuxmint",
+          "VERSION_ID": "22",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/linux-mint-22-nbfc-waybar_1.0.0_amd64.deb",
+          "Command": "apt install -y ./linux-mint-22-nbfc-waybar_1.0.0_amd64.deb"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "45",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/fedora-45-nbfc-waybar-1.0.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-45-nbfc-waybar-1.0.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "44",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/fedora-44-nbfc-waybar-1.0.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-44-nbfc-waybar-1.0.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "fedora",
+          "VERSION_ID": "43",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/fedora-43-nbfc-waybar-1.0.0-1.x86_64.rpm",
+          "Command": "dnf install -y --setopt=tsflags= ./fedora-43-nbfc-waybar-1.0.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "opensuse-tumbleweed",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/opensuse-nbfc-waybar-1.0.0-1.x86_64.rpm",
+          "Command": "zypper -n install --allow-unsigned-rpm ./opensuse-nbfc-waybar-1.0.0-1.x86_64.rpm"
+        },
+        {
+          "ID": "arch",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/arch-linux-nbfc-waybar-git-1.0.0-1-x86_64.pkg.tar.zst",
+          "Command": "pacman -U --noconfirm arch-linux-nbfc-waybar-git-1.0.0-1-x86_64.pkg.tar.zst"
+        },
+        {
+          "ID": "void",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/void-waybar-nbfc-1.0.0_1.x86_64.xbps",
+          "Command": "xbps-install -y -R . waybar-nbfc"
+        },
+        {
+          "ID": "alpine",
+          "URL": "https://github.com/nbfc-linux/waybar-nbfc/releases/download/1.0.0/alpine-waybar-nbfc-1.0.0-r0.apk",
+          "Command": "apk add --allow-untrusted ./alpine-waybar-nbfc-1.0.0-r0.apk"
+        }
+      ],
+      "Generic": [
+        {
+          "ID_LIKE_REGEX": "debian|ubuntu",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/waybar-nbfc/main/packaging/debian.sh",
+          "Command": "./debian.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "fedora",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/waybar-nbfc/main/packaging/fedora.sh",
+          "Command": "./fedora.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "opensuse",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/waybar-nbfc/main/packaging/opensuse.sh",
+          "Command": "./opensuse.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "arch",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/waybar-nbfc/main/packaging/arch-linux.sh",
+          "Command": "./arch-linux.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "void",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/waybar-nbfc/main/packaging/void.sh",
+          "Command": "./void.sh --install"
+        },
+        {
+          "ID_LIKE_REGEX": "alpine",
+          "URL": "https://raw.githubusercontent.com/nbfc-linux/waybar-nbfc/main/packaging/alpine.sh",
+          "Command": "./alpine.sh --install"
+        }
+      ]
+    }
+  ]
+}

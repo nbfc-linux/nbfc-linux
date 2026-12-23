@@ -6,6 +6,23 @@
 #include <stdlib.h> // strtoull
 
 /*
+ * Compiles, executes and frees a regular expression in one go.
+ * Returns true if `pattern` matches `text`; `cflags` are passed to regcomp().
+ * When `matches` is not NULL, up to `nmatch` capture groups are written to it.
+ */
+bool RegEx_Match(const char* pattern, int cflags, const char* text, regmatch_t* matches, size_t nmatch) {
+  regex_t regex;
+
+  if (regcomp(&regex, pattern, cflags))
+    return false;
+
+  bool matched = (regexec(&regex, text, nmatch, matches, 0) == 0);
+  regfree(&regex);
+
+  return matched;
+}
+
+/*
  * Returns the number of matches of a compiled `regex_t` within a string.
  *
  * NOTE: This function does not handle empty matches (rm_eo == 0) and may

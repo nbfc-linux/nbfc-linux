@@ -350,3 +350,23 @@ help: "Show NBFC FAQ manual"
 ---
 prog: "nbfc help"
 help: "Show help"
+---
+prog: "nbfc addon"
+help: "List and install addons"
+---
+prog: "nbfc addon list"
+help: "List addons"
+---
+prog: "nbfc addon install"
+help: "Install an addon"
+options:
+  - option_strings: ["--build-from-source"]
+    help: "Build and install a package from source"
+
+  - option_strings: ["-y", "--yes"]
+    help: "Assume yes for all questions"
+
+positionals:
+  - number: 1
+    metavar: "ADDON"
+    complete: ["exec", "nbfc addon list --complete"]

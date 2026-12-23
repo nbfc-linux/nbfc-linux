@@ -1,5 +1,9 @@
 # Changelog
 
+## nbfc-linux-1.2.0 (2026-12-23)
+
+- Added `nbfc addons {list|install}`
+
 ## nbfc-linux-0.5.7 (2026-12-13)
 
 - Security: Model configurations are no longer loaded from the current
