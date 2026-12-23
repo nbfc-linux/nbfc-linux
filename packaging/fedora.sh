@@ -1,19 +1,114 @@
-#!/bin/bash
-
-DEST_DIR=/tmp/nbfc-linux.build
-RPM_TOPDIR=/tmp/nbfc-linux.rpm
+#!/bin/sh
 
 set -e
 
-cd "$(dirname "$0")"
+PROJECT=nbfc-linux
+FAMILY=fedora
+REPO=https://github.com/nbfc-linux/nbfc-linux
 
-osr=/etc/os-release; [ -r "$osr" ] || osr=/usr/lib/os-release
-[ -r "$osr" ] || { echo "Unsupported OS"; exit 1; }
-. "$osr"
-case " ${ID:-} ${ID_LIKE:-} " in
-  *fedora*) ;;
-  *) echo "Not on fedora"; exit 1 ;;
+die() {
+  echo "$0: $1" >&2
+  exit 1
+}
+
+usage() {
+  cat <<EOF
+Usage: $0 [OPTION]...
+
+Builds the $PROJECT package for the $FAMILY family.
+
+Options:
+  --source <DIR>       Build the source tree in <DIR> instead of cloning
+                       $REPO. The tree is copied into the build directory;
+                       the original is never modified.
+  --package-dir <DIR>  Copy the built package to <DIR>
+                       (default: current working directory).
+  --no-os-check        Build even when the OS is not of the $FAMILY family.
+  --install            Install the built package after building.
+  --test               Test the installed package (requires --install).
+  --help               Show this help and exit.
+EOF
+}
+
+SOURCE=
+PACKAGE_DIR=$(pwd)
+OS_CHECK=yes
+INSTALL=
+TEST=
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --help)
+      usage
+      exit 0
+      ;;
+    --source=*)
+      SOURCE=${1#--source=}
+      ;;
+    --source)
+      [ $# -ge 2 ] || die "--source needs a value"
+      SOURCE=$2
+      shift
+      ;;
+    --package-dir=*)
+      PACKAGE_DIR=${1#--package-dir=}
+      ;;
+    --package-dir)
+      [ $# -ge 2 ] || die "--package-dir needs a value"
+      PACKAGE_DIR=$2
+      shift
+      ;;
+    --no-os-check)
+      OS_CHECK=no
+      ;;
+    --install)
+      INSTALL=yes
+      ;;
+    --test)
+      TEST=yes
+      ;;
+    *)
+      die "unknown option: $1 (see --help)"
+      ;;
+  esac
+  shift
+done
+
+if [ -n "$TEST" ] && [ -z "$INSTALL" ]; then
+  die "--test requires --install"
+fi
+
+# A relative --package-dir must resolve against the caller's cwd; the script
+# cd's into the build directory before delivering, so normalize here.
+case "$PACKAGE_DIR" in
+  /*) ;;
+  *) PACKAGE_DIR="$(pwd)/$PACKAGE_DIR" ;;
 esac
+
+if [ "$(id -u)" -ne 0 ]; then
+  die "must run as root"
+fi
+
+if [ "$OS_CHECK" = yes ]; then
+  osr=/etc/os-release
+  [ -r "$osr" ] || osr=/usr/lib/os-release
+  [ -r "$osr" ] || die "cannot read os-release; use --no-os-check"
+  . "$osr"
+  case " ${ID:-} ${ID_LIKE:-} " in
+    *fedora*) ;;
+    *) die "not a fedora-family system; use --no-os-check" ;;
+  esac
+fi
+
+BUILD_DIR="${TMPDIR:-/tmp}/${PROJECT}.${FAMILY}.build"
+rm -rf "$BUILD_DIR"
+mkdir -p "$BUILD_DIR"
+
+SRC="$BUILD_DIR/src"
+DEST_DIR="$BUILD_DIR/nbfc-linux.build"
+RPM_TOPDIR="$BUILD_DIR/nbfc-linux.rpm"
+
+
 
 dnf install -y --setopt=install_weak_deps=False man-db \
   git \
@@ -27,14 +122,13 @@ dnf install -y --setopt=install_weak_deps=False man-db \
   libxml2-devel \
   rpmbuild
 
-# With an argument, build that source tree instead of cloning from GitHub.
-if [ $# -ge 1 ]; then
-  [ -d "$1" ] || { echo "Not a directory: $1"; exit 1; }
-  SRC="$1"
+# Source tree: --source copies it into the build directory (the original is
+# never modified); without --source the project is cloned from GitHub.
+if [ -n "$SOURCE" ]; then
+  [ -d "$SOURCE" ] || die "not a directory: $SOURCE"
+  cp -a "$SOURCE" "$SRC"
 else
-  rm -rf nbfc-linux
-  git clone https://github.com/nbfc-linux/nbfc-linux
-  SRC=nbfc-linux
+  git clone "$REPO" "$SRC"
 fi
 
 cd "$SRC"
@@ -53,7 +147,7 @@ find "$DEST_DIR" -path '*/share/man/*' -type f ! -name '*.gz' -exec gzip -9 -f {
 # rpmlint env-script-interpreter: use the direct interpreter path instead of /usr/bin/env
 sed -i '1s|^#!/usr/bin/env python3$|#!/usr/bin/python3|' "$DEST_DIR/usr/lib/nbfc/make_graph.py"
 
-mkdir -p "$RPM_TOPDIR"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+mkdir -p "$RPM_TOPDIR"/BUILD "$RPM_TOPDIR"/RPMS "$RPM_TOPDIR"/SOURCES "$RPM_TOPDIR"/SPECS "$RPM_TOPDIR"/SRPMS
 
 # fpm parity: files only (+ /etc dirs; top-level dirs would conflict with the
 # filesystem package); paths with spaces break rpm -f filelists -> one glob entry.
@@ -106,22 +200,24 @@ EOF
 
 rpmbuild --define "_topdir $RPM_TOPDIR" -bb "$RPM_TOPDIR/SPECS/nbfc-linux.spec"
 
-OUT_DIR="/root/$(basename "$0" .sh)/packages"
 
-mkdir -p "$OUT_DIR"
+mkdir -p "$PACKAGE_DIR"
+rm -f "$PACKAGE_DIR"/nbfc-linux-*.rpm
 
-PKG=$(ls "$RPM_TOPDIR"/RPMS/*/*.rpm | head -1)
+PKG=$(ls "$RPM_TOPDIR"/RPMS/*/nbfc-linux-$VERSION-1.*.rpm | head -1)
 
-cp "$PKG" "$OUT_DIR"
+cp "$PKG" "$PACKAGE_DIR"
 
-dnf install -y --setopt=tsflags= "$OUT_DIR/$(basename "$PKG")"
-
-man -w nbfc >/dev/null 2>&1 || { echo "nbfc.1 man page not available after install"; exit 1; }
-man -w ec_probe >/dev/null 2>&1 || { echo "ec_probe.1 man page not available after install"; exit 1; }
-man -w nbfc_service >/dev/null 2>&1 || { echo "nbfc_service.1 man page not available after install"; exit 1; }
-man -w nbfc_service.json >/dev/null 2>&1 || { echo "nbfc_service.json.5 man page not available after install"; exit 1; }
-man -w nbfc.faq >/dev/null 2>&1 || { echo "nbfc.faq.7 man page not available after install"; exit 1; }
-
-nbfc --version
-nbfc_service --version
-ec_probe --version
+if [ -n "$INSTALL" ]; then
+  dnf install -y --setopt=tsflags= "$PACKAGE_DIR/$(basename "$PKG")"
+fi
+if [ -n "$TEST" ]; then
+  man -w nbfc >/dev/null 2>&1 || { echo "nbfc.1 man page not available after install"; exit 1; }
+  man -w ec_probe >/dev/null 2>&1 || { echo "ec_probe.1 man page not available after install"; exit 1; }
+  man -w nbfc_service >/dev/null 2>&1 || { echo "nbfc_service.1 man page not available after install"; exit 1; }
+  man -w nbfc_service.json >/dev/null 2>&1 || { echo "nbfc_service.json.5 man page not available after install"; exit 1; }
+  man -w nbfc.faq >/dev/null 2>&1 || { echo "nbfc.faq.7 man page not available after install"; exit 1; }
+  nbfc --version
+  nbfc_service --version
+  ec_probe --version
+fi

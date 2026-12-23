@@ -15,8 +15,9 @@ import yaml
 
 parser = argparse.ArgumentParser()
 
-parser.add_argument('config',
-    help='YAML file describing the project and its builds')
+parser.add_argument('config', nargs='?', default=None,
+    help='YAML file describing the project and its builds '
+         '(default: build.yaml next to this script)')
 
 parser.add_argument('--podman-root',
     help='Podman storage root directory (podman --root)')
@@ -27,7 +28,7 @@ parser.add_argument('--podman-run-root',
 parser.add_argument('--cache-dir',
     help='Directory for the package manager cache')
 
-parser.add_argument('--package-dir', required=True,
+parser.add_argument('--package-dir', default=os.getcwd(),
     help='Directory where packages will be stored')
 
 parser.add_argument('--ignore-errors', action='store_true',
@@ -46,6 +47,10 @@ parser.add_argument('--local', action='store_true',
     help='Use the local project tree as source instead of cloning from GitHub')
 
 OPTS = parser.parse_args()
+
+if OPTS.config is None:
+    OPTS.config = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+        'build.yaml')
 
 if not os.path.isfile(OPTS.config):
     parser.error('YAML file not found: %s' % OPTS.config)
@@ -66,7 +71,8 @@ if OPTS.local:
     # directory) as source instead of cloning from GitHub. package() copies
     # the whole tree into every container; podman cp merges a directory
     # source into an existing destination as <dest>/<basename>, so the tree
-    # lands at /tmp/<basename of the project root> (see package()).
+    # lands at /tmp/<basename of the project root> and the build script
+    # receives it via --source (see package()).
     PROJECT_ROOT = os.path.dirname(CONFIG_DIR)
     LOCAL_SRC = '/tmp/%s' % os.path.basename(PROJECT_ROOT)
 else:
@@ -259,7 +265,12 @@ class ProjectBuild:
         try:
             self.podman.start()
 
-            args = ['/root/%s' % os.path.basename(self.build_script)]
+            # The build script delivers its package to --package-dir and proves
+            # it installable with --install --test (the dependency test of the
+            # whole matrix).
+            args = ['/root/%s' % os.path.basename(self.build_script),
+                '--package-dir', '/tmp/packages',
+                '--install', '--test']
 
             if OPTS.local:
                 # Copy the whole working tree (including .git) into the
@@ -268,7 +279,12 @@ class ProjectBuild:
                 # /tmp/<basename>, so a stale tree would nest deeper each run.
                 self.podman.exec('rm', '-rf', LOCAL_SRC)
                 self.podman.cp_to_container(PROJECT_ROOT, '/tmp')
-                args.append(LOCAL_SRC)
+                args += ['--source', LOCAL_SRC]
+
+            # Start from an empty package directory: containers survive between
+            # builds, so stale packages from earlier runs would otherwise end
+            # up in the host --package-dir.
+            self.podman.exec('rm', '-rf', '/tmp/packages')
 
             # Keep the package manager cache before building (see CACHE_SETTINGS).
             self.podman.exec('sh', '-c', self.exec_before)
@@ -278,7 +294,7 @@ class ProjectBuild:
 
     def copy_package(self):
         with tempfile.TemporaryDirectory() as tempdir:
-            self.podman.cp_from_container('/root/%s/packages' % self.family, tempdir)
+            self.podman.cp_from_container('/tmp/packages', tempdir)
 
             pattern = '%s/packages/%s' % (tempdir, self.package_glob)
             files = glob.glob(pattern)
@@ -334,6 +350,16 @@ selected_builds = builds
 
 if OPTS.os:
     selected_builds = filter(lambda rule: rule.os in OPTS.os, selected_builds)
+
+    # An --os value that matches no build entry is an error (rc 1), not a
+    # silent no-op: without this check the filter empties the build list and
+    # the script exits 0 having built nothing.
+    known_os = sorted({rule.os for rule in builds})
+    unknown_os = sorted(set(OPTS.os) - set(known_os))
+    if unknown_os:
+        sys.stderr.write('%s: unknown os: %s (known os: %s)\n'
+            % (OPTS.config, ', '.join(unknown_os), ', '.join(known_os)))
+        sys.exit(1)
 
 # Bookkeeping of what still needs to be built: a build whose image lock is
 # held by a parallel build is skipped for now and stays pending; once built

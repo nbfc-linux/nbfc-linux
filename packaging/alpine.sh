@@ -2,15 +2,111 @@
 
 set -e
 
-cd "$(dirname "$0")"
+PROJECT=nbfc-linux
+FAMILY=alpine
+REPO=https://github.com/nbfc-linux/nbfc-linux
 
-osr=/etc/os-release; [ -r "$osr" ] || osr=/usr/lib/os-release
-[ -r "$osr" ] || { echo "Unsupported OS"; exit 1; }
-. "$osr"
-case " ${ID:-} ${ID_LIKE:-} " in
-  *alpine*) ;;
-  *) echo "Not on alpine"; exit 1 ;;
+die() {
+  echo "$0: $1" >&2
+  exit 1
+}
+
+usage() {
+  cat <<EOF
+Usage: $0 [OPTION]...
+
+Builds the $PROJECT package for the $FAMILY family.
+
+Options:
+  --source <DIR>       Build the source tree in <DIR> instead of cloning
+                       $REPO. The tree is copied into the build directory;
+                       the original is never modified.
+  --package-dir <DIR>  Copy the built package to <DIR>
+                       (default: current working directory).
+  --no-os-check        Build even when the OS is not of the $FAMILY family.
+  --install            Install the built package after building.
+  --test               Test the installed package (requires --install).
+  --help               Show this help and exit.
+EOF
+}
+
+SOURCE=
+PACKAGE_DIR=$(pwd)
+OS_CHECK=yes
+INSTALL=
+TEST=
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --help)
+      usage
+      exit 0
+      ;;
+    --source=*)
+      SOURCE=${1#--source=}
+      ;;
+    --source)
+      [ $# -ge 2 ] || die "--source needs a value"
+      SOURCE=$2
+      shift
+      ;;
+    --package-dir=*)
+      PACKAGE_DIR=${1#--package-dir=}
+      ;;
+    --package-dir)
+      [ $# -ge 2 ] || die "--package-dir needs a value"
+      PACKAGE_DIR=$2
+      shift
+      ;;
+    --no-os-check)
+      OS_CHECK=no
+      ;;
+    --install)
+      INSTALL=yes
+      ;;
+    --test)
+      TEST=yes
+      ;;
+    *)
+      die "unknown option: $1 (see --help)"
+      ;;
+  esac
+  shift
+done
+
+if [ -n "$TEST" ] && [ -z "$INSTALL" ]; then
+  die "--test requires --install"
+fi
+
+# A relative --package-dir must resolve against the caller's cwd; the script
+# cd's into the build directory before delivering, so normalize here.
+case "$PACKAGE_DIR" in
+  /*) ;;
+  *) PACKAGE_DIR="$(pwd)/$PACKAGE_DIR" ;;
 esac
+
+if [ "$(id -u)" -ne 0 ]; then
+  die "must run as root"
+fi
+
+if [ "$OS_CHECK" = yes ]; then
+  osr=/etc/os-release
+  [ -r "$osr" ] || osr=/usr/lib/os-release
+  [ -r "$osr" ] || die "cannot read os-release; use --no-os-check"
+  . "$osr"
+  case " ${ID:-} ${ID_LIKE:-} " in
+    *alpine*) ;;
+    *) die "not an alpine-family system; use --no-os-check" ;;
+  esac
+fi
+
+BUILD_DIR="${TMPDIR:-/tmp}/${PROJECT}.${FAMILY}.build"
+rm -rf "$BUILD_DIR"
+mkdir -p "$BUILD_DIR"
+
+SRC="$BUILD_DIR/src"
+
+
 
 # The official Alpine image ships only busybox and no build toolchain; abuild
 # insists on build-base (gcc, make, binutils) being installed, and the -dev
@@ -23,14 +119,13 @@ DEPENDS="python3 libcurl libcrypto3 lua5.4-libs libxml2 acpi_call-src acpica str
 MAKEDEPS="autoconf automake pkgconf linux-headers lua5.4-dev curl-dev openssl-dev libxml2-dev"
 apk add abuild build-base git $MAKEDEPS $DEPENDS
 
-# With an argument, build that source tree instead of cloning from GitHub.
-if [ $# -ge 1 ]; then
-  [ -d "$1" ] || { echo "Not a directory: $1"; exit 1; }
-  SRC="$1"
+# Source tree: --source copies it into the build directory (the original is
+# never modified); without --source the project is cloned from GitHub.
+if [ -n "$SOURCE" ]; then
+  [ -d "$SOURCE" ] || die "not a directory: $SOURCE"
+  cp -a "$SOURCE" "$SRC"
 else
-  rm -rf nbfc-linux
-  git clone https://github.com/nbfc-linux/nbfc-linux
-  SRC=nbfc-linux
+  git clone "$REPO" "$SRC"
 fi
 
 VERSION=$(grep AC_INIT "$SRC/configure.ac" | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+')
@@ -39,12 +134,12 @@ VERSION=$(grep AC_INIT "$SRC/configure.ac" | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+')
 # trees all live in the working directory. Stage the source tree as a tarball
 # named like an upstream release, so the APKBUILD's source/sha512sums
 # machinery works unchanged.
-rm -rf apkbuild
-mkdir -p "apkbuild/work/nbfc-linux-$VERSION"
-cp -a "$SRC/." "apkbuild/work/nbfc-linux-$VERSION/"
-tar -C apkbuild/work -czf "apkbuild/nbfc-linux-$VERSION.tar.gz" "nbfc-linux-$VERSION"
-SHA512=$(sha512sum "apkbuild/nbfc-linux-$VERSION.tar.gz" | cut -d' ' -f1)
-cd apkbuild
+rm -rf "$BUILD_DIR/apkbuild"
+mkdir -p "$BUILD_DIR/apkbuild/work/nbfc-linux-$VERSION"
+cp -a "$SRC/." "$BUILD_DIR/apkbuild/work/nbfc-linux-$VERSION/"
+tar -C "$BUILD_DIR/apkbuild/work" -czf "$BUILD_DIR/apkbuild/nbfc-linux-$VERSION.tar.gz" "nbfc-linux-$VERSION"
+SHA512=$(sha512sum "$BUILD_DIR/apkbuild/nbfc-linux-$VERSION.tar.gz" | cut -d' ' -f1)
+cd "$BUILD_DIR/apkbuild"
 
 # The APKBUILD, written inplace: version, arch, deps and checksum are
 # substituted below, everything else is fixed. prepare() generates the
@@ -98,13 +193,17 @@ abuild -F
 
 # Move the built package where build.py picks it up. abuild writes it under
 # REPODEST (/root/.local/share/abuild/<repo>/<arch>/ by default).
-mkdir -p /root/alpine/packages
-rm -f /root/alpine/packages/*.apk
-find /root/.local/share/abuild -name "nbfc-linux-$VERSION-r0.apk" -exec cp -a {} /root/alpine/packages/ \;
+mkdir -p "$PACKAGE_DIR"
+rm -f "$PACKAGE_DIR"/nbfc-linux-*.apk
+find /root/.local/share/abuild -name "nbfc-linux-$VERSION-r0.apk" -exec cp -a {} "$PACKAGE_DIR"/ \;
 
 # Prove the package is installable: apk installs a local .apk file with
 # --allow-untrusted (the signing key is not in the target's trust store).
-apk add --allow-untrusted /root/alpine/packages/nbfc-linux-*.apk
-nbfc --version
-nbfc_service --version
-ec_probe --version
+if [ -n "$INSTALL" ]; then
+  apk add --allow-untrusted "$PACKAGE_DIR"/nbfc-linux-*.apk
+fi
+if [ -n "$TEST" ]; then
+  nbfc --version
+  nbfc_service --version
+  ec_probe --version
+fi
