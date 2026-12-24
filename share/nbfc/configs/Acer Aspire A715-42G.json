@@ -1,0 +1,81 @@
+{
+  "NotebookModel": "Acer Aspire A715-42G",
+  "Author": "ECO1AI",
+  "EcPollInterval": 3000,
+  "ReadWriteWords": true,
+  "CriticalTemperature": 90,
+  "FanConfigurations": [
+    {
+      "FanDisplayName": "CPU fan",
+      "ReadRegister": 19,
+      "WriteRegister": 55,
+      "MinSpeedValue": 0,
+      "MaxSpeedValue": 100,
+      "IndependentReadMinMaxValues": true,
+      "MinSpeedValueRead": 0,
+      "MaxSpeedValueRead": 5770,
+      "ResetRequired": true,
+      "FanSpeedResetValue": 0,
+      "Sensors": ["@CPU"],
+      "TemperatureAlgorithmType": "Average",
+      "TemperatureThresholds": [
+        { "UpThreshold": 50, "DownThreshold": 0,  "FanSpeed": 0.0 },
+        { "UpThreshold": 56, "DownThreshold": 47, "FanSpeed": 25.0 },
+        { "UpThreshold": 62, "DownThreshold": 53, "FanSpeed": 30.0 },
+        { "UpThreshold": 66, "DownThreshold": 59, "FanSpeed": 35.0 },
+        { "UpThreshold": 69, "DownThreshold": 63, "FanSpeed": 40.0 },
+        { "UpThreshold": 71, "DownThreshold": 66, "FanSpeed": 50.0 },
+        { "UpThreshold": 73, "DownThreshold": 68, "FanSpeed": 60.0 },
+        { "UpThreshold": 75, "DownThreshold": 70, "FanSpeed": 75.0 },
+        { "UpThreshold": 90, "DownThreshold": 72, "FanSpeed": 100.0 }
+      ]
+    },
+    {
+      "FanDisplayName": "GPU fan",
+      "ReadRegister": 21,
+      "WriteRegister": 58,
+      "MinSpeedValue": 0,
+      "MaxSpeedValue": 100,
+      "IndependentReadMinMaxValues": true,
+      "MinSpeedValueRead": 0,
+      "MaxSpeedValueRead": 5769,
+      "ResetRequired": true,
+      "FanSpeedResetValue": 0,
+      "Sensors": ["@GPU"],
+      "TemperatureAlgorithmType": "Max",
+      "TemperatureThresholds": [
+        { "UpThreshold": 42, "DownThreshold": 0,  "FanSpeed": 0.0 },
+        { "UpThreshold": 45, "DownThreshold": 39, "FanSpeed": 35.0 },
+        { "UpThreshold": 48, "DownThreshold": 42, "FanSpeed": 45.0 },
+        { "UpThreshold": 51, "DownThreshold": 45, "FanSpeed": 55.0 },
+        { "UpThreshold": 54, "DownThreshold": 48, "FanSpeed": 65.0 },
+        { "UpThreshold": 57, "DownThreshold": 51, "FanSpeed": 75.0 },
+        { "UpThreshold": 61, "DownThreshold": 54, "FanSpeed": 85.0 },
+        { "UpThreshold": 65, "DownThreshold": 58, "FanSpeed": 95.0 },
+        { "UpThreshold": 90, "DownThreshold": 62, "FanSpeed": 100.0 }
+      ]
+    }
+  ],
+  "RegisterWriteConfigurations": [
+    {
+      "WriteMode": "Set",
+      "WriteOccasion": "OnInitialization",
+      "Register": 34,
+      "Value": 12,
+      "ResetRequired": true,
+      "ResetValue": 0,
+      "ResetWriteMode": "Set",
+      "Description": "CPU fan manual mode (0 = EC auto, as read on this machine)"
+    },
+    {
+      "WriteMode": "Set",
+      "WriteOccasion": "OnInitialization",
+      "Register": 33,
+      "Value": 48,
+      "ResetRequired": true,
+      "ResetValue": 0,
+      "ResetWriteMode": "Set",
+      "Description": "GPU fan manual mode (0 = EC auto, as read on this machine)"
+    }
+  ]
+}
