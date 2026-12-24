@@ -145,6 +145,7 @@ _nbfc__command() {
     support:'Show how to support the project'
     faq:'Show NBFC FAQ manual'
     help:'Show help'
+    addon:'List and install addons'
   )
 
   _describe -- command items
@@ -213,6 +214,7 @@ _nbfc() {
     support) _nbfc_support; return $?;;
     faq) _nbfc_faq; return $?;;
     help) _nbfc_help; return $?;;
+    addon) _nbfc_addon; return $?;;
   esac
 
   local -a args=(
@@ -599,6 +601,48 @@ _nbfc_help() {
     '(--help -h)'{-h,--help}'[show this help message and exit]'
     '(--version)'--version"[show program's version number and exit]"
     1:command1:_nbfc__command
+  )
+  _arguments -S -s -w "${args[@]}"
+}
+
+_nbfc_addon() {
+  local opts='-h --help --version'
+  local HAVING_OPTIONS=() OPTION_VALUES=() POSITIONALS=() INCOMPLETE_OPTION=''
+  _nbfc__query init "$opts" "${words[@]}"
+
+  case "$(_nbfc__query get_positional 2)" in
+    list) _nbfc_addon_list; return $?;;
+    install) _nbfc_addon_install; return $?;;
+  esac
+
+  local -a args=(
+    '(--help -h)'{-h,--help}'[show this help message and exit]'
+    '(--version)'--version"[show program's version number and exit]"
+    1:command1:_nbfc__command
+    2:command2:"((list\\:'List addons' install\\:'Install an addon'))"
+  )
+  _arguments -S -s -w "${args[@]}"
+}
+
+_nbfc_addon_list() {
+  local -a args=(
+    '(--help -h)'{-h,--help}'[show this help message and exit]'
+    '(--version)'--version"[show program's version number and exit]"
+    1:command1:_nbfc__command
+    2:command2:"((list\\:'List addons' install\\:'Install an addon'))"
+  )
+  _arguments -S -s -w "${args[@]}"
+}
+
+_nbfc_addon_install() {
+  local -a args=(
+    '(--build-from-source)'--build-from-source'[Build and install a package from source]'
+    '(--yes -y)'{-y,--yes}'[Assume yes for all questions]'
+    '(--help -h)'{-h,--help}'[show this help message and exit]'
+    '(--version)'--version"[show program's version number and exit]"
+    1:command1:_nbfc__command
+    2:command2:"((list\\:'List addons' install\\:'Install an addon'))"
+    3:ADDON:"{_nbfc__exec 'nbfc addon list --complete'}"
   )
   _arguments -S -s -w "${args[@]}"
 }

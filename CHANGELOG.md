@@ -1,5 +1,9 @@
 # Changelog
 
+## nbfc-linux-1.3.0 (2026-12-24)
+
+- Added completions for `nbfc addons {list|install}`
+
 ## nbfc-linux-1.2.0 (2026-12-23)
 
 - Added `nbfc addons {list|install}`

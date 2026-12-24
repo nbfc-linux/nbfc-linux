@@ -17,6 +17,7 @@
  "    sensors             Show or configure temperature sensors\n"             \
  "\n"                                                                          \
  "Miscellaneous commands:\n"                                                   \
+ "    addon               List or install addons\n"                            \
  "    update              Download new configuration files\n"                  \
  "    wait-for-hwmon      Wait for /sys/class/hwmon/hwmon* files\n"            \
  "    get-model-name      Print out model name\n"                              \

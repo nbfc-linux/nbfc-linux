@@ -359,7 +359,7 @@ static int Addon_List(void) {
              name && name->type == NX_JSON_STRING ? name->val.text : "",
              description && description->type == NX_JSON_STRING ? description->val.text : "");
     } else {
-      printf("%s %s %s\n",
+      printf("%-30s %-7s %s\n",
              name && name->type == NX_JSON_STRING ? name->val.text : "",
              version && version->type == NX_JSON_STRING ? version->val.text : "",
              description && description->type == NX_JSON_STRING ? description->val.text : "");
@@ -374,72 +374,67 @@ static int Addon_List(void) {
 static int Addon_Install(void) {
   check_root();
 
+  int ret = NBFC_EXIT_FAILURE;
+  char* text = NULL;
+  const nx_json* root = NULL;
+  const nx_json* addons = NULL;
+  const nx_json* addon = NULL;
+  const nx_json* pkg = NULL;
+  const nx_json* gen = NULL;
+  const nx_json* comment = NULL;
+  Addon_OsInfo id = {0}, version_id = {0}, id_like = {0};
+
   if (!Addon_Options.name) {
     Log_Error("No addon name given");
     return NBFC_EXIT_CMDLINE;
   }
 
-  char* text = Addon_Fetch(ADDONS_JSON_URL);
-  const nx_json* root = nx_json_parse_utf8(text);
+  text = Addon_Fetch(ADDONS_JSON_URL);
+  root = nx_json_parse_utf8(text);
 
   if (!root) {
     Log_Error("Failed to parse %s", ADDONS_JSON_URL);
-    Mem_Free(text);
-    return NBFC_EXIT_FAILURE;
+    goto out;
   }
 
-  const nx_json* addons = nx_json_get(root, "Addons");
-  const nx_json* addon = Addon_FindAddon(addons, Addon_Options.name);
+  addons = nx_json_get(root, "Addons");
+  addon = Addon_FindAddon(addons, Addon_Options.name);
 
   if (!addon) {
     Log_Error("No such addon: %s", Addon_Options.name);
-    nx_json_free(root);
-    Mem_Free(text);
-    return NBFC_EXIT_FAILURE;
+    goto out;
   }
 
-  Addon_OsInfo id = {0}, version_id = {0}, id_like = {0};
   Addon_Read_OsRelease(id, version_id, id_like);
 
-  int ret = NBFC_EXIT_SUCCESS;
-  const nx_json* pkg = Addon_FindPackageByOs(addon, id, version_id);
+  pkg = Addon_FindPackageByOs(addon, id, version_id);
+  gen = Addon_FindGenericByOs(addon, id, id_like);
 
-  if (pkg) {
-    ret = Addon_DownloadAndInstallPackage(pkg);
-
-    if (ret == NBFC_EXIT_SUCCESS) {
-      const nx_json* comment = nx_json_get(addon, "PostInstallComment");
-
-      if (comment && comment->type == NX_JSON_STRING && comment->val.text[0])
-        printf("%s\n", comment->val.text);
+  if (Addon_Options.build_from_source) {
+    if (gen) {
+      ret = Addon_DownloadAndInstallGenericScript(gen);
+      goto out;
     }
-
+  }
+  else if (pkg) {
+    ret = Addon_DownloadAndInstallPackage(pkg);
     goto out;
   }
-
-  const nx_json* gen = Addon_FindGenericByOs(addon, id, id_like);
-
-  if (!gen) {
-    Log_Error("No packages for operating system %s found", id);
-    ret = NBFC_EXIT_FAILURE;
-    goto out;
-  }
-
-  if (!Addon_Options.build_from_source) {
+  else if (gen) {
     printf("A package for %s can be built and installed from source. Pass --build-from-source.\n", id);
     goto out;
   }
 
-  ret = Addon_DownloadAndInstallGenericScript(gen);
+  Log_Error("No packages for operating system %s found", id);
 
+out:
   if (ret == NBFC_EXIT_SUCCESS) {
-    const nx_json* comment = nx_json_get(addon, "PostInstallComment");
+    comment = nx_json_get(addon, "PostInstallComment");
 
     if (comment && comment->type == NX_JSON_STRING && comment->val.text[0])
       printf("%s\n", comment->val.text);
   }
 
-out:
   nx_json_free(root);
   Mem_Free(text);
   return ret;

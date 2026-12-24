@@ -60,6 +60,12 @@ _nbfc__parse_commandline() {
   local cmd="root" argi arg i char trailing_chars VAR ARGS
 
   __find_option() {
+    case "$1" in root:addon:install*)
+      case "$2" in
+        --build-from-source) VAR=OPT_build_from_source; ARGS=0; return;;
+        -y|--yes) VAR=OPT_yes; ARGS=0; return;;
+      esac
+    esac
     case "$1" in root:support*)
       case "$2" in
         --upload-firmware) VAR=OPT_upload_firmware; ARGS=0; return;;
@@ -241,6 +247,7 @@ _nbfc__parse_commandline() {
           'root:sensors|2') cmd+=":$arg";;
           'root:test-config|2') cmd+=":$arg";;
           'root:acpi-dump|2') cmd+=":$arg";;
+          'root:addon|2') cmd+=":$arg";;
         esac
         ;;
     esac
@@ -306,6 +313,7 @@ _nbfc() {
   local -a OPT_print_rules OPT_rules OPT_no_download OPT_unverified OPT_bad
   local -a OPT_fan_count OPT_output OPT_gpu OPT_cpu OPT_interval OPT_break
   local -a OPT_prefix OPT_upload_firmware OPT_print_command OPT_create_archive
+  local -a OPT_build_from_source OPT_yes
   _nbfc__parse_commandline
 
   if (( 0 < ${#POSITIONALS[@]} )); then
@@ -328,6 +336,7 @@ _nbfc() {
       support) _nbfc_support && return 0;;
       faq);;
       help);;
+      addon) _nbfc_addon && return 0;;
     esac
   fi
 
@@ -341,7 +350,7 @@ _nbfc() {
   fi
 
   (( ${#POSITIONALS[@]} == 1 )) && {
-    COMPREPLY=($(compgen -W 'start stop restart status config set sensors update rate-config test-config acpi-dump wait-for-hwmon get-model-name xml2json warranty support faq help' -- "$cur"))
+    COMPREPLY=($(compgen -W 'start stop restart status config set sensors update rate-config test-config acpi-dump wait-for-hwmon get-model-name xml2json warranty support faq help addon' -- "$cur"))
     return 0;
   }
 
@@ -1048,6 +1057,40 @@ _nbfc_support() {
     [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
     return 1
   fi
+
+  return 1
+}
+
+_nbfc_addon() {
+  if (( 1 < ${#POSITIONALS[@]} )); then
+    case "${POSITIONALS[1]}" in
+      list);;
+      install) _nbfc_addon_install && return 0;;
+    esac
+  fi
+
+  (( ${#POSITIONALS[@]} == 2 )) && {
+    COMPREPLY=($(compgen -W 'list install' -- "$cur"))
+    return 0;
+  }
+
+  return 1
+}
+
+_nbfc_addon_install() {
+  if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
+    local -a opts
+    (( ! ${#OPT_build_from_source[@]} )) && opts+=(--build-from-source)
+    (( ! ${#OPT_yes[@]} )) && opts+=(-y --yes)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
+    [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+    return 1
+  fi
+
+  (( ${#POSITIONALS[@]} == 3 )) && {
+    _nbfc__exec 'nbfc addon list --complete'
+    return 0;
+  }
 
   return 1
 }

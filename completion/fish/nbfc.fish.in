@@ -230,7 +230,8 @@ function _nbfc__prepare
     '(acpi\-dump)>(map)=>-u --unverified' \
     '(acpi\-dump)>(methods)=>-j --json' \
     '(acpi\-dump)>(env)=>-p= --prefix= -u --unverified' \
-    '(support)=>--upload-firmware --print-command --create-archive='
+    '(support)=>--upload-firmware --print-command --create-archive=' \
+    '(addon)>(install)=>--build-from-source -y --yes'
   return 0
 end
 
@@ -276,7 +277,8 @@ function _nbfc__command
     warranty 'Show warranty' \
     support 'Show how to support the project' \
     faq 'Show NBFC FAQ manual' \
-    help 'Show help'
+    help 'Show help' \
+    addon 'List and install addons'
 end
 
 set -l prog 'nbfc'
@@ -483,5 +485,20 @@ set -l C003 "not $has_option --upload-firmware --print-command --create-archive"
 complete -c $prog -n $P -n $C000 -n $C001 -l upload-firmware -d 'Upload your notebook firmware without prompting' -f
 complete -c $prog -n $P -n $C000 -n $C002 -l print-command -d 'Print command for manual firmware upload' -f
 complete -c $prog -n $P -n $C000 -n $C003 -l create-archive -d 'Create a support archive' -Fr
+
+# command nbfc addon
+set -l C000 "$num_of_positionals -eq 1"
+set -l C001 "$positional_contains 1 addon"
+complete -c $prog -n $P -n $C000 -n $C001 -d Commands -f -a "list\\t'List addons' install\\t'Install an addon'"
+
+# command nbfc addon install
+set -l C000 "$positional_contains 1 addon"
+set -l C001 "$positional_contains 2 install"
+set -l C002 "not $has_option --build-from-source"
+set -l C003 "not $has_option -y --yes"
+set -l C004 "$num_of_positionals -eq 2"
+complete -c $prog -n $P -n $C000 -n $C001 -n $C002 -l build-from-source -d 'Build and install a package from source' -f
+complete -c $prog -n $P -n $C000 -n $C001 -n $C003 -s y -l yes -d 'Assume yes for all questions' -f
+complete -c $prog -n $P -n $C004 -n $C000 -n $C001 -x -a '(nbfc addon list --complete)'
 
 # vim: ft=fish ts=2 sts=2 sw=2 et
