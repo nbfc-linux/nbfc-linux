@@ -1,0 +1,103 @@
+{
+  "FanRegisterFullMatch": [
+    {
+      "Name": "PFAN",
+      "Mode": "rw"
+    },
+    {
+      "Name": "SFAN",
+      "Mode": "rw"
+    },
+    {
+      "Name": "CFAN",
+      "Mode": "rw"
+    },
+    {
+      "Name": "XFAN",
+      "Mode": "rw"
+    },
+    {
+      "Name": "FAN1",
+      "Mode": "rw"
+    },
+    {
+      "Name": "FSW1",
+      "Mode": "rw"
+    },
+    {
+      "Name": "RTMP",
+      "Mode": "rw"
+    },
+    {
+      "Name": "GPUF",
+      "Mode": "rw"
+    },
+    {
+      "Name": "CPUF",
+      "Mode": "rw"
+    },
+    {
+      "Name": "C1FR",
+      "Mode": "r"
+    },
+    {
+      "Name": "G1FR",
+      "Mode": "r"
+    },
+    {
+      "Name": "FRDC",
+      "Mode": "r"
+    },
+    {
+      "Name": "FTGC",
+      "Mode": "w"
+    },
+    {
+      "Name": "FR2C",
+      "Mode": "r"
+    },
+    {
+      "Name": "FT2C",
+      "Mode": "w"
+    },
+    {
+      "Name": "DTST",
+      "Mode": "rw"
+    },
+    {
+      "Name": "SRP1",
+      "Mode": "w"
+    },
+    {
+      "Name": "SRP2",
+      "Mode": "w"
+    }
+  ],
+  "FanRegisterPartialMatch": [
+    "FAN",
+    "RPM",
+    "PWM"
+  ],
+  "RegisterWriteFullMatch": [
+    "TEMP",
+    "CRZN",
+    "FSH1",
+    "FASO",
+    "OMCC"
+  ],
+  "RegisterWritePartialMatch": [],
+  "BadRegisterFullMatch": [
+    "FBCM",
+    "FBGI",
+    "FBAE",
+    "FBCB",
+    "FBW1",
+    "FBW2",
+    "FBID",
+    "FUAE",
+    "FRPS"
+  ],
+  "BadRegisterPartialMatch": [
+    "BAT"
+  ]
+}

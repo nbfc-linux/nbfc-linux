@@ -1,5 +1,5 @@
 .nh
-.TH "NBFC" "1" "MAY 2025" "Notebook FanControl @VERSION@"
+.TH "NBFC" "1" "APRIL 2026" "Notebook FanControl @VERSION@"
 .SH NAME
 .PP
 nbfc \- Notebook FanControl client
@@ -10,15 +10,20 @@ This program is used to control the NoteBook FanControl service.
 
 .SH SYNOPSIS
 .PP
+.SS SERVICE CONTROL COMMANDS
 .B nbfc
-.RB { start " | " stop " | " restart " | " status " | " config " | "  set " | "  update " | " help }
+.RB { start " | " stop " | " restart " | " status " | " config " | " set " | " sensors }
+.RI [ OPTIONS ]
+.SS MISCELLANEOUS COMMANDS
+.B nbfc
+.RB { update " | " addon " | " rate\-config " | " test\-config " | " acpi\-dump " | " get\-model\-name " | " xml2json " | " support " | " warranty " | " faq " | " help }
 .RI [ OPTIONS ]
 
 .SH OPTIONS
 .PP
 .BR \-h ", " \-\-help
 .RS
-Show this help message and exit.
+Show help message and exit.
 .RE
 
 .PP
@@ -42,7 +47,6 @@ Start in read\-only mode.
 .RE
 
 .B stop
-.RI [ OPTIONS ]
 .RS
 Stop the service.
 .RE
@@ -84,6 +88,13 @@ Show fan status.
 .RS
 Show status periodically.
 .RE
+
+.BR \-j ", " \-\-json
+.RS
+Use JSON output.
+
+If specified, all other options are ignored.
+.RE
 .RE
 
 .B config
@@ -93,12 +104,12 @@ List or apply configs.
 
 .BR \-l ", " \-\-list
 .RS
-List all available configs (default).
+List all available configs.
 .RE
 
 .BR \-r ", " \-\-recommend
 .RS
-List configs which may work for your device.
+List configs with a similar notebook model name.
 .RE
 
 .BR \-s ", " \-\-set
@@ -107,11 +118,26 @@ List configs which may work for your device.
 Set a config.
 .RE
 
-.BR \-a ", " \-\-apply
-.I CONFIG
+.BR \-t ", " \-\-threshold
+.I PERCENT
 .RS
-Set a config and enable fan control.
+With
+.BR "-r, --recommend" :
+Set the similarity threshold for listing recommended configs.
 .RE
+
+If
+.I CONFIG
+is
+.BR auto ,
+the service will attempt to automatically select a matching configuration.
+
+.I CONFIG
+is the configuration filename without the
+.B .json
+extension, not the value of the
+.B NotebookModel
+field inside the configuration file.
 .RE
 
 .B set
@@ -121,7 +147,7 @@ Control fan speed.
 
 .BR \-a ", " \-\-auto
 .RS
-Set fan speed to 'auto'.
+Set fan speed to profile-based control.
 .RE
 
 .BR \-s ", " \-\-speed
@@ -137,21 +163,452 @@ Fan index (zero based). If not given, all available fans are set to speed.
 .RE
 .RE
 
+.B sensors
+.RB { list " | " set " | " show }
+.RI [ OPTIONS ]
+.RS
+Configure fan sensors.
+
+.B list
+.RS
+List all available sensors and their temperature files.
+.RE
+
+.B show
+.RS
+Show all available fans and their sensor configuration.
+.RE
+
+.B set
+.RI [ OPTIONS ]
+.RS
+Configure which sensors are attached to a fan.
+
+.BR \-f ", " \-\-fan
+.I FAN INDEX
+.RS
+Specifies the fan to configure.
+.RE
+
+.BR \-s ", " \-\-sensor
+.I SENSOR
+.RS
+Sensor to add. Can be specified multiple times.
+.RE
+
+.BR \-a ", " \-\-algorithm
+.I ALGORITHM
+.RS
+Algorithm
+.RB ( Average ", " Min ", " Max )
+.RE
+
+.B \-\-force
+.RS
+Force applying a sensor if it could not be found.
+.RE
+.RE
+.RE
+
 .B update
 .RI [ OPTIONS ]
 .RS
-Download new configuration files.
+Download new configuration files from the internet.
+
+Downloaded files will be stored in
+.IR /var/lib/nbfc/configs .
 
 .BR \-p ", " \-\-parallel
 .I NUM
 .RS
-Set the number of parallel downloads.
+Set the number of parallel downloads (default: 10).
 .RE
 
 .BR \-q ", " \-\-quiet
 .RS
 Set quiet mode.
 .RE
+.RE
+
+.B addon
+.RB { list " | " install }
+.RI [ OPTIONS ]
+.RS
+List and install addons.
+
+.B list
+.RS
+List available addons.
+.RE
+
+.B install
+.RI [ OPTIONS ]
+.I NAME
+.RS
+
+Download and install the addon package for the current operating system.
+
+.BR \-\-build\-from\-source
+.RS
+Build and install a package from source.
+.RE
+
+.BR \-y ", " \-\-yes
+.RS
+Assume yes for all questions.
+.RE
+.RE
+.RE
+
+.B rate\-config
+.RI [ FILE "] [" OPTIONS ]
+.RS
+Rates a configuration by analyzing whether it appears safe to execute on the
+current system.
+
+By default, the DSDT and all SSDTs are read from /sys/firmware/acpi/tables.
+
+.BR \-H ", " \-\-full\-help
+.RS
+Show help on how to interpret the results.
+.RE
+
+.BR \-a ", " \-\-all
+.RS
+Rate all available configuration files.
+.RE
+
+.BR \-b ", " \-\-bad
+.RS
+List only bad configs that are otherwise omitted.
+.RE
+
+.BR \-d ", " \-\-dsdt
+.I FILE
+.RS
+Use an alternative DSDT file. Can be specified multiple times.
+.RE
+
+.BR \-D ", " \-\-dsdt\-dir
+.I DIRECTORY
+.RS
+Use an alternative DSDT directory.
+.RE
+
+.BR \-f ", " \-\-fan\-count
+.I NUMBER
+.RS
+Limit output to configurations with the specified number of fans.
+.RE
+
+.BR \-i ", " \-\-input
+.I FILE
+.RS
+Read configuration files from
+.IR FILE .
+.RE
+
+.BR \-j ", " \-\-json
+.RS
+Use JSON output.
+.RE
+
+.BR \-m ", " \-\-min-score
+.I SCORE
+.RS
+Set minimum rating threshold for displaying configurations (default: 9.0).
+.RE
+
+.BR \-n ", " \-\-no\-download
+.RS
+Don't download configuration rules from the repository.
+.RE
+
+.BR \-r ", " \-\-rules
+.I FILE
+.RS
+Use an alternative rules file.
+.RE
+
+.BR \-u ", " \-\-unverified
+.RS
+Normally, only registers belonging to an
+.B EmbeddedControl
+operation region are taken into account when rating a configuration.
+With this option, registers from
+.B SystemMemory
+operation regions that may be accessible through the embedded controller are also considered.
+Their accessibility through the embedded controller cannot be guaranteed.
+.B Use with caution!
+.RE
+
+.BR \-q ", " \-\-quiet
+.RS
+Do not print register ratings.
+.RE
+
+.B \-\-print\-rules
+.RS
+Print configuration rating rules.
+.RE
+.RE
+
+.B test\-config
+.RB { run " | " evaluate }
+.RI [ OPTIONS ]
+.RS
+Test configurations automatically.
+
+This command should only be used in conjunction with
+.BR "nbfc rate-config" .
+
+For example:
+.RS
+.B sudo nbfc rate-config -aqq | sudo nbfc test-config run
+.RE
+
+It should
+.B not
+be used to test arbitrary configurations.
+
+.B run
+.RI [ OPTIONS ]
+.RS
+Reads a list of configuration files from an input file (default:
+.BR stdin ).
+
+Configurations will be loaded in read\-only mode.
+
+The notebook's fans will be spinned up by stressing the CPU/GPU while reading
+back the fan speed for each configuration.
+
+The result will be written to
+.BR nbfc.test-config.result.json .
+
+.BR \-i ", " \-\-input
+.I FILE
+.RS
+Specify input file.
+.RE
+
+.BR \-o ", " \-\-output
+.I FILE
+.RS
+Specify output file.
+.RE
+
+.BR \-c ", " \-\-cpu
+.I NUMBER
+.RS
+Specify number of CPU workers.
+.RE
+
+.BR \-g ", " \-\-gpu
+.I NUMBER
+.RS
+Specify number of GPU workers (default:
+.BR "no workers" ).
+.RE
+
+.BR \-I ", " \-\-interval
+.I SECONDS
+.RS
+Set sample interval (default:
+.BR 0.5 ).
+.RE
+
+.BR \-t ", " \-\-threshold
+.I DELTA
+.RS
+Stop when temperature difference falls below
+.I DELTA
+(default:
+.BR 2.0 ).
+.RE
+
+.BR \-b ", " \-\-break
+.I SECONDS
+.RS
+Stop after the temperature difference has remained below
+.I DELTA
+for
+.I SECONDS
+consecutive seconds (default:
+.BR 10.0 ).
+.RE
+.RE
+
+.B evaluate
+.RI [ OPTIONS ]
+.RS
+Evaluates a previously generated result file. Default:
+.BR nbfc.test-config.result.json .
+
+.BR \-i ", " \-\-input
+.I FILE
+.RS
+Specify input file.
+.RE
+.RE
+.RE
+
+.B acpi\-dump
+.RB { registers " | " ec\-registers " | " methods " | " dsl " | " map }
+.RI [ OPTIONS ]
+.RS
+Dumps information of your ACPI tables.
+
+By default, the DSDT and all SSDTs are read from /sys/firmware/acpi/tables.
+
+.B registers
+.RS
+List all available registers.
+.RE
+
+.B ec\-registers
+.RB [ \-u | \-\-unverified ]
+.RS
+List all available embedded controller registers.
+
+Normally, only registers belonging to an
+.B EmbeddedControl
+operation region are printed.
+If
+.BR \-u | \-\-unverified
+is specified, also registers from
+.B SystemMemory
+operation regions that may be accessible through the embedded controller are printed.
+Their accessibility through the embedded controller cannot be guaranteed.
+.B Use with caution!
+.RE
+
+.B methods
+.RS
+List all available ACPI methods.
+.RE
+
+.B dsl
+.RS
+Disassemble your ACPI tables.
+.RE
+
+.B map
+.RB [ \-u | \-\-unverified ]
+.RS
+Generate a map file that can be used by
+.BR "ec_probe -m|--map" .
+The map contains detected registers with their names and addresses as well as
+ACPI method names.
+
+Normally, only registers belonging to an
+.B EmbeddedControl
+operation region are printed.
+If
+.BR \-u | \-\-unverified
+is specified, also registers from
+.B SystemMemory
+operation regions that may be accessible through the embedded controller are printed.
+Their accessibility through the embedded controller cannot be guaranteed.
+.B Use with caution!
+.RE
+
+.B env
+.RB [ \-u | \-\-unverified "] [" \-p | \-\-prefix
+.IR PREFIX ]
+.RS
+Print sourceable environment variables for EC registers.
+
+Normally, only registers belonging to an
+.B EmbeddedControl
+operation region are printed.
+If
+.BR \-u | \-\-unverified
+is specified, also registers from
+.B SystemMemory
+operation regions that may be accessible through the embedded controller are printed.
+Their accessibility through the embedded controller cannot be guaranteed.
+.B Use with caution!
+.RE
+
+.BR \-d ", " \-\-dsdt
+.I FILE
+.RS
+Use an alternative DSDT file. Can be specified multiple times.
+.RE
+
+.BR \-D ", " \-\-dsdt\-dir
+.I DIRECTORY
+.RS
+Use an alternative DSDT directory.
+.RE
+
+.BR \-j ", " \-\-json
+.RS
+Use JSON output.
+.RE
+.RE
+
+.B support
+.RI [ OPTIONS ]
+.RS
+Show how to support the project.
+
+.B \-\-upload\-firmware
+.RS
+Upload your notebook firmware without prompting.
+.RE
+
+.B \-\-print\-command
+.RS
+Print command for manual firmware upload.
+.RE
+
+.B \-\-create\-archive
+.I FILE
+.RS
+Creates a compressed
+.B tar.gz
+archive containing information required for support and hardware analysis.
+
+The archive includes:
+
+.IP \(bu 2
+The output of
+.B nbfc get-model-name
+.IP \(bu 2
+The output of
+.B nbfc sensors list
+.IP \(bu 2
+Firmware DSDT
+.RI ( /sys/firmware/acpi/tables/DSDT )
+.IP \(bu 2
+Firmware SSDTs
+.RI ( /sys/firmware/acpi/tables/SSDT* )
+.RE
+.RE
+
+.B get\-model\-name
+.RS
+Print out the notebook's model name.
+.RE
+
+.B xml2json
+.I FILE
+.RS
+Convert an XML configuration file to JSON.
+
+This command can be used to convert configurations from the original NBFC project
+into the NBFC\-Linux format.
+.RE
+
+.B warranty
+.RS
+Show warranty.
+.RE
+
+.B faq
+.RS
+Show NBFC FAQ manual page.
 .RE
 
 .B help
@@ -162,7 +619,7 @@ Show help.
 .SH FILES
 .PP
 
-.I @SYSCONFDIR@/nbfc.json
+.I @SYSCONFDIR@/nbfc/nbfc.json
 .RS
 The main configuration file for nbfc_service. See
 .BR nbfc_service.json (5)
@@ -211,9 +668,23 @@ are taken into account.
 State file of nbfc_service. This holds the current fan speeds.
 .RE
 
+.SH EXIT STATUS
+.RS
+.IP 0
+Everything fine
+.IP 1
+Generic error
+.IP 2
+Command-line error
+.IP 3
+Initialization error
+.IP 5
+Fatal error (memory allocation failure)
+.RE
+
 .SH BUGS
 .PP
-Report bugs to https://github.com/nbfc\-/nbfc\-linux
+Report bugs to https://github.com/nbfc\-linux/nbfc\-linux
 
 .SH AUTHOR
 .PP

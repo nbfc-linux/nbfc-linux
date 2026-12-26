@@ -16,7 +16,8 @@
       {
         "name": "FanSpeed",
         "type": "float",
-        "valid": "parameter >= 0.0 && parameter <= 100.0",
+        "valid": "parameter >= 0.0f && parameter <= 100.0f",
+        "valid_readable": "0.0 <= parameter <= 100.0",
         "help": "The fan speed in percent"
       }
     ]
@@ -28,7 +29,8 @@
       {
         "name": "FanSpeedPercentage",
         "type": "float",
-        "valid": "parameter >= 0.0 && parameter <= 100.0",
+        "valid": "parameter >= 0.0f && parameter <= 100.0f",
+        "valid_readable": "0.0 <= parameter <= 100.0",
         "help": "The fan speed in percent"
       },
       {
@@ -58,7 +60,7 @@
         "name": "WriteOccasion",
         "type": "RegisterWriteOccasion",
         "default": "RegisterWriteOccasion_OnInitialization",
-        "help": "Defines when the value should be written:\n\n- OnInitialization: writes the value once upon initialization (everytimee the fan control service is enabled or a config is applied)\n- OnWriteFanSpeed: writes the value everytimee the fan speed is set.\n"
+        "help": "Defines when the value should be written:\n\n- OnInitialization: writes the value once upon initialization (everytime the fan control service is enabled or a config is applied)\n- OnWriteFanSpeed: writes the value everytime the fan speed is set.\n"
       },
       {
         "name": "Register",
@@ -68,7 +70,7 @@
       },
       {
         "name": "Value",
-        "type": "uint16_t",
+        "type": "uint8_t",
         "help": "The Value which will be written",
         "required": false
       },
@@ -79,6 +81,12 @@
         "required": false
       },
       {
+        "name": "LuaCode",
+        "type": "LuaCode",
+        "help": "The Lua code to execute",
+        "required": false
+      },
+      {
         "name": "ResetRequired",
         "type": "bool",
         "default": "false",
@@ -86,7 +94,7 @@
       },
       {
         "name": "ResetValue",
-        "type": "uint16_t",
+        "type": "uint8_t",
         "help": "The value which will be written upon reset.",
         "required": false
       },
@@ -94,6 +102,12 @@
         "name": "ResetAcpiMethod",
         "type": "const char*",
         "help": "The ACPI method to execute",
+        "required": false
+      },
+      {
+        "name": "ResetLuaCode",
+        "type": "LuaCode",
+        "help": "The Lua code to execute on reset",
         "required": false
       },
       {
@@ -105,8 +119,8 @@
       {
         "name": "Description",
         "type": "const char*",
-        "default": "Mem_Strdup(\"\")",
-        "help": "A short description of what effect the RegisterWriteConfiguration will have"
+        "help": "A short description of what effect the RegisterWriteConfiguration will have",
+        "required": false
       }
     ]
   },
@@ -118,6 +132,30 @@
         "name": "FanDisplayName",
         "type": "const char*",
         "help": "Fan display name",
+        "required": false
+      },
+      {
+        "name": "CriticalTemperature",
+        "type": "int16_t",
+        "help": "",
+        "required": false
+      },
+      {
+        "name": "CriticalTemperatureOffset",
+        "type": "uint16_t",
+        "help": "",
+        "required": false
+      },
+      {
+        "name": "ReadWords",
+        "type": "bool",
+        "help": "",
+        "required": false
+      },
+      {
+        "name": "WriteWords",
+        "type": "bool",
+        "help": "",
         "required": false
       },
       {
@@ -133,6 +171,12 @@
         "required": false
       },
       {
+        "name": "ReadLuaCode",
+        "type": "LuaCode",
+        "help": "The Lua code to execute on read",
+        "required": false
+      },
+      {
         "name": "WriteRegister",
         "type": "uint8_t",
         "help": "The register which NBFC uses to control the fan",
@@ -142,6 +186,12 @@
         "name": "WriteAcpiMethod",
         "type": "const char*",
         "help": "The ACPI method for setting the fan speed.",
+        "required": false
+      },
+      {
+        "name": "WriteLuaCode",
+        "type": "LuaCode",
+        "help": "The Lua code to execute on write",
         "required": false
       },
       {
@@ -188,6 +238,12 @@
         "name": "ResetAcpiMethod",
         "type": "const char*",
         "help": "The ACPI method for resetting the fan speed.",
+        "required": false
+      },
+      {
+        "name": "ResetLuaCode",
+        "type": "LuaCode",
+        "help": "The Lua code to be executed on fan reset",
         "required": false
       },
       {
@@ -253,13 +309,26 @@
       {
         "name": "Author",
         "type": "const char*",
-        "default": "Mem_Strdup(\"\")",
-        "help": "The Author of the config file. Enter whatever you want."
+        "help": "The Author of the config file. Enter whatever you want.",
+        "required": false
+      },
+      {
+        "name": "Notice",
+        "type": "const char*",
+        "help": "A notice that will be printed when the config is set",
+        "required": false
       },
       {
         "name": "LegacyTemperatureThresholdsBehaviour",
         "type": "bool",
         "default": "false"
+      },
+      {
+        "name": "LuaLibraries",
+        "type": "bool",
+        "help": "Included Lua libraries",
+        "required": false,
+        "from_json": "LuaLibraries_FromJson"
       },
       {
         "name": "EcPollInterval",
@@ -292,9 +361,15 @@
         "required": false
       },
       {
+        "name": "FirmwareFingerprint",
+        "type": "array_of(str)",
+        "required": false
+      },
+      {
         "name": "FanConfigurations",
         "type": "array_of(FanConfiguration)",
         "valid": "parameter.size > 0",
+        "valid_readable": "parameter.size > 0",
         "help": "Array of at least one FanConfiguration"
       },
       {
@@ -380,6 +455,11 @@
       },
       {
         "name": "Temperature",
+        "type": "float",
+        "help": ""
+      },
+      {
+        "name": "CriticalTemperature",
         "type": "float",
         "help": ""
       },

@@ -8,7 +8,7 @@ _nbfc_service() {
   local -a args=(
     '(--help -h)'{-h,--help}'[show this help message and exit]'
     '(--read-only -r)'{-r,--read-only}'[Start in read-only mode]'
-    '(--fork -f)'{-f,--fork}'[Switch process to background after sucessfully started]'
+    '(--fork -f)'{-f,--fork}'[Switch process to background after successfully started]'
     '(--debug -d)'{-d,--debug}'[Enable tracing of reads and writes of the embedded controller]'
     '(--config-file -c)'{-c+,--config-file=}'[Use alternative config file (default @SYSCONFDIR@/nbfc/nbfc.json)]':config:_files
     '(--embedded-controller -e)'{-e+,--embedded-controller=}'[Specify embedded controller to use]':EC:'(dummy dev_port ec_sys acpi_ec)'

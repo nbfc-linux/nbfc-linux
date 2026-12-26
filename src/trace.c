@@ -1,7 +1,5 @@
 #include "trace.h"
 
-#include "macros.h"
-
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
@@ -14,8 +12,12 @@ void Trace_Push(Trace* trace, const char* fmt, ...) {
   trace->stack[trace->stack_size] = len;
 
   if (trace->stack_size) {
+    if (len + 3 > sizeof(trace->buf))
+      goto end;
+
     trace->buf[len++] = ':';
     trace->buf[len++] = ' ';
+    trace->buf[len] = '\0';
   }
 
   va_list args;
@@ -23,6 +25,7 @@ void Trace_Push(Trace* trace, const char* fmt, ...) {
   vsnprintf(trace->buf + len, sizeof(trace->buf) - len, fmt, args);
   va_end(args);
 
+end:
   trace->stack_size++;
 }
 

@@ -1,5 +1,5 @@
-#ifndef NVIDIA_H_
-#define NVIDIA_H_
+#ifndef NBFC_NVIDIA_H_
+#define NBFC_NVIDIA_H_
 
 #include "error.h"
 
@@ -10,8 +10,8 @@ enum Nvidia_Error {
 };
 typedef enum Nvidia_Error Nvidia_Error;
 
-Nvidia_Error Nvidia_Init();
-void         Nvidia_Close();
-Error*       Nvidia_GetTemperature(float*);
+Nvidia_Error Nvidia_Init(void);
+void         Nvidia_Close(void);
+Error        Nvidia_GetTemperature(float*);
 
 #endif

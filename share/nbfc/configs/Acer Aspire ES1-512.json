@@ -1,0 +1,15 @@
+{
+  "NotebookModel": "Acer Aspire ES1-512",
+  "Author": "Benjamin Abendroth",
+  "EcPollInterval": 300,
+  "FanConfigurations": [
+    {
+      "FanDisplayName": "CPU Fan",
+      "Comment": "Register: DTST",
+      "ReadRegister": 168,
+      "WriteRegister": 168,
+      "MinSpeedValue": 40,
+      "MaxSpeedValue": 70
+    }
+  ]
+}

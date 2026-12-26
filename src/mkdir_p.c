@@ -5,9 +5,9 @@
 
 #include "memory.h"
 
-int mkdir_p(const char *path, mode_t mode) {
-  char *tmp = Mem_Strdup(path);
-  char *p = tmp;
+int mkdir_p(const char* path, mode_t mode) {
+  char* tmp = Mem_Strdup(path);
+  char* p = tmp;
   int ret = 0;
 
   if (tmp[0] == '/')
@@ -16,18 +16,13 @@ int mkdir_p(const char *path, mode_t mode) {
   while (*p) {
     if (*p == '/') {
       *p = '\0';
-      if (mkdir(tmp, mode) != 0) {
-        if (errno != EEXIST) {
-          ret = -1;
-          break;
-        }
-      }
+      mkdir(tmp, mode);
       *p = '/';
     }
     p++;
   }
 
-  if (ret == 0 && mkdir(tmp, mode) != 0 && errno != EEXIST)
+  if (mkdir(tmp, mode) != 0 && errno != EEXIST)
     ret = -1;
 
   Mem_Free(tmp);

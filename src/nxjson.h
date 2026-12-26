@@ -50,7 +50,7 @@ typedef struct nx_json {
     double     dbl;      // the value of DOUBLE node
 
     struct {             // children of OBJECT or ARRAY
-      int length;
+      unsigned int length;
       struct nx_json *first;
       struct nx_json *last;
     } children;
@@ -76,7 +76,7 @@ void  nx_json_free(const nx_json *js);
   _(INVALID_CODEPOINT,          "Invalid codepoint")          \
   _(MISSING_DOUBLE_EQUOTE,      "Missing double quote")       \
   _(ENDLESS_COMMENT,            "Endless comment")            \
-  _(UNEXPECTED_CHARS,           "Unexpected charaters")       \
+  _(UNEXPECTED_CHARS,           "Unexpected characters")      \
   _(UNEXPECTED_EOT,             "Unexpected end of text")     \
   _(INVALID_NUMBER,             "Invalid number")
 
@@ -87,7 +87,7 @@ enum nx_json_error { NX_JSON_FOREACH_ERRORS(NX_JSON_Callback) };
 extern int                NX_JSON_SRC_LINE;
 extern enum nx_json_error NX_JSON_ERROR;
 extern const char*        NX_JSON_STRING_POS;
-extern const char*        NX_JSON_MSGS[NX_JSON_ERR_INVALID_NUMBER + 1];
+extern const char* const  NX_JSON_MSGS[NX_JSON_ERR_INVALID_NUMBER + 1];
 
 #ifdef  __cplusplus
 }

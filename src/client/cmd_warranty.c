@@ -1,4 +1,6 @@
-#include <stdio.h>
+#include "../nbfc.h"
+
+#include <stdio.h> // puts
 
 #define WARRANTY_TEXT \
 "NBFC-Linux is provided \"as is\", without any warranty of any kind.\n"        \
@@ -21,7 +23,7 @@
 "more information, please refer to the full license text included with\n"      \
 "the source code."
 
-int Warranty() {
+int Warranty(void) {
   puts(WARRANTY_TEXT);
   return NBFC_EXIT_SUCCESS;
 }

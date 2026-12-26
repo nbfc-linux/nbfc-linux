@@ -5,16 +5,20 @@
 #include <errno.h>
 #include <string.h>
 
-Error* TemperatureFilter_Init(TemperatureFilter* self, int poll_interval, int timespan) {
-  if (poll_interval <= 0)
-    return (errno = EINVAL), err_stdlib(0, "poll_interval");
+Error TemperatureFilter_Init(TemperatureFilter* self, unsigned int poll_interval, unsigned int timespan) {
+  if (poll_interval <= 0) {
+    errno = EINVAL;
+    return err_stdlib("poll_interval");
+  }
 
-  if (timespan <= 0)
-    return (errno = EINVAL), err_stdlib(0, "timespan");
+  if (timespan <= 0) {
+    errno = EINVAL;
+    return err_stdlib("timespan");
+  }
 
   my.index = 0;
   my.ring_buffer.size = timespan / poll_interval + !!(timespan % poll_interval);
-  my.ring_buffer.data = (float*) Mem_Calloc(my.ring_buffer.size, sizeof(float));
+  array_calloc(float, my.ring_buffer, my.ring_buffer.size);
   my.buffer_is_full = false;
   return err_success();
 }

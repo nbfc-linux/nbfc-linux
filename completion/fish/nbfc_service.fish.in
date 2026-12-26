@@ -2,194 +2,159 @@
 # crazy-complete: A tool that creates robust and reliable autocompletion scripts for Bash, Fish and Zsh.
 # For more information, visit: https://github.com/crazy-complete/crazy-complete
 
-function _nbfc_service_fish_query
-  # ===========================================================================
-  #
-  # This function implements the parsing of options and positionals in the Fish shell.
-  #
-  # Usage: __fish_query <OPTIONS> <COMMAND> [ARGS...]
-  #
-  # The first argument is a comma-separated list of options that the parser should know about.
-  # Short options (-o), long options (--option), and old-style options (-option) are supported.
-  #
-  # If an option takes an argument, it is suffixed by '='.
-  # If an option takes an optional argument, it is suffixed by '=?'.
-  #
-  # For example:
-  #   __fish_query '-f,--flag,-old-style,--with-arg=,--with-optional=?' [...]
-  #
-  #   Here, -f, --flag and -old-style don't take options, --with-arg requires an
-  #   argument and --with-optional takes an optional argument.
-  #
-  # COMMANDS
-  #   positional_contains <NUM> <WORDS...>
-  #     Checks if the positional argument number NUM is one of WORDS.
-  #     NUM counts from one.
-  #
-  #   has_option [WITH_INCOMPLETE] <OPTIONS...>
-  #     Checks if an option given in OPTIONS is passed on commandline.
-  #     If an option requires an argument, this command returns true only if the
-  #     option includes an argument. If 'WITH_INCOMPLETE' is specified, it also
-  #     returns true for options missing their arguments.
-  #
-  #   option_is <OPTIONS...> -- <VALUES...>
-  #     Checks if any option in OPTIONS has a value of VALUES.
-  #
-  #   num_of_positionals [<OPERATOR> <NUMBER>]
-  #     Checks the number of positional arguments.
-  #     If no arguments are provided, print the total count of positional arguments.
-  #     If two arguments are provided, the first argument should be one of
-  #     the comparison operators: '-lt', '-le', '-eq', '-ne', '-gt', '-ge'.
-  #     Returns 0 if the count of positional arguments matches the
-  #     specified NUMBER according to the comparison operator, otherwise returns 1.
-  #
-  # ===========================================================================
-
-  set -l positionals
-  set -l having_options
-  set -l option_values
-
-  set -l options $argv[1]
-  set -e argv[1]
-
-  set -l cmd $argv[1]
-  set -e argv[1]
-
-  set -l my_cache_key "$(commandline -b) $options"
-
-  if test "$__QUERY_CACHE_KEY" = "$my_cache_key"
-    set positionals    $__QUERY_CACHE_POSITIONALS
-    set having_options $__QUERY_CACHE_HAVING_OPTIONS
-    set option_values  $__QUERY_CACHE_OPTION_VALUES
-  else
-    # =========================================================================
-    # Parsing of OPTIONS argument
-    # =========================================================================
-
-    set -l short_opts_with_arg
-    set -l short_opts_without_arg
-    set -l short_opts_with_optional_arg
-    set -l long_opts_with_arg
-    set -l long_opts_without_arg
-    set -l long_opts_with_optional_arg
-
-    set -l option
-
-    if test -n "$options"
-      for option in (string split -- ',' $options)
-        if false
-          true
-        else if string match -qr -- '^--.+=$' $option
-          set -a long_opts_with_arg (string replace -- '='  '' $option)
-        else if string match -qr -- '^--.+=\?$' $option
-          set -a long_opts_with_optional_arg (string replace -- '=?' '' $option)
-        else if string match -qr -- '^--.+$' $option
-          set -a long_opts_without_arg $option
-        else if string match -qr -- '^-.=$' $option
-          set -a short_opts_with_arg (string replace -- '='  '' $option)
-        else if string match -qr -- '^-.=\?$' $option
-          set -a short_opts_with_optional_arg (string replace -- '=?' '' $option)
-        else if string match -qr -- '^-.$' $option
-          set -a short_opts_without_arg $option
-        end
-      end
-    end
-
-    # =========================================================================
-    # Parsing of options and positionals
-    # =========================================================================
-
-    set -l cmdline (commandline -poc)
-    set -l cmdline_count (count $cmdline)
-
-    set -l argi 2 # cmdline[1] is command name
-    while test $argi -le $cmdline_count
-      set -l arg "$cmdline[$argi]"
-      set -l have_trailing_arg (test $argi -lt $cmdline_count && echo true || echo false)
-
-      switch $arg
-        case '-'
-          set -a positionals -
-        case '--'
-          for argi in (seq (math $argi + 1) $cmdline_count)
-            set -a positionals $cmdline[$argi]
-          end
-          break
-        case '--*=*'
-          set -l split (string split -m 1 -- '=' $arg)
-          set -a having_options $split[1]
-          set -a option_values "$split[2]"
-        case '--*'
-          if contains -- $arg $long_opts_with_arg
-            if $have_trailing_arg
-              set -a having_options $arg
-              set -a option_values $cmdline[(math $argi + 1)]
-              set argi (math $argi + 1)
-            end
-          else
-            set -a having_options $arg
-            set -a option_values ""
-          end
-        case '-*'
-          set -l end_of_parsing false
-
-          set -l arg_length (string length -- $arg)
-          set -l i 2
-          while not $end_of_parsing; and test $i -le $arg_length
-            set -l option "-$(string sub -s $i -l 1 -- $arg)"
-            set -l trailing_chars "$(string sub -s (math $i + 1) -- $arg)"
-
-            if contains -- $option $short_opts_without_arg
-              set -a having_options $option
-              set -a option_values ""
-            else if contains -- $option $short_opts_with_arg
-              set end_of_parsing true
-
-              if test -n "$trailing_chars"
-                set -a having_options $option
-                set -a option_values $trailing_chars
-              else if $have_trailing_arg
-                set -a having_options $option
-                set -a option_values $cmdline[(math $argi + 1)]
-                set argi (math $argi + 1)
-              end
-            else if contains -- $option $short_opts_with_optional_arg
-              set end_of_parsing true
-              set -a having_options $option
-              set -a option_values "$trailing_chars" # may be empty
-            end
-
-            set i (math $i + 1)
-          end
-        case '*'
-          set -a positionals $arg
-      end
-
-      set argi (math $argi + 1)
-    end
-
-    set -g __QUERY_CACHE_POSITIONALS    $positionals
-    set -g __QUERY_CACHE_HAVING_OPTIONS $having_options
-    set -g __QUERY_CACHE_OPTION_VALUES  $option_values
-    set -g __QUERY_CACHE_KEY            $my_cache_key
+function _nbfc_service__has_option
+  set -l option
+  for option in $__QUERY_CACHE_LEADING_STACKED_OPTIONS
+    contains -- $option $argv && return 1
   end
 
-  # ===========================================================================
-  # Commands
-  # ===========================================================================
+  for option in $__QUERY_CACHE_HAVING_OPTIONS
+    contains -- $option $argv && return 0
+  end
 
-  switch $cmd
-    case 'has_option'
-      for option in $having_options
-        contains -- $option $argv && return 0
+  return 1
+end
+
+function _nbfc_service__query_init
+  set -l definitions $argv
+  set -l positionals
+  set -l having_options
+  set -l leading_stacked_short_options
+  set -l option_values
+  set -l last_arg_is_option_argument false
+
+  function _nbfc_service_get_option -S
+    set -l option $argv[1]
+    set -l i (count $definitions)
+
+    while test $i -ge 1
+      set -l split (string split -m 1 -- '=>' $definitions[$i])
+      if true
+        set -l opt
+        for opt in (string split -- ' ' $split[2])
+          test "$opt" = "$option"   && begin echo '0'; return; end
+          test "$opt" = "$option="  && begin echo '1'; return; end
+          test "$opt" = "$option=?" && begin echo '?'; return; end
+        end
       end
 
-      return 1
+      set i (math $i - 1)
+    end
+  end
+
+  set -l cmdline (commandline -poc)
+  set -l cmdline_count (count $cmdline)
+
+  set -l argi 2 # cmdline[1] is command name
+  while test $argi -le $cmdline_count
+    set -l arg "$cmdline[$argi]"
+    set -l have_trailing_arg (test $argi -lt $cmdline_count && echo true || echo false)
+    set leading_stacked_short_options
+
+    switch $arg
+      case '-'
+        set -a positionals -
+      case '--'
+        set -a positionals $cmdline[$(math $argi + 1)..]
+        break
+      case '--*=*'
+        set -l split (string split -m 1 -- '=' $arg)
+        set -a having_options $split[1]
+        set -a option_values "$split[2]"
+      case '--*'
+        set -l option_type (_nbfc_service_get_option $arg)
+        if test "$option_type" = '1'
+          if $have_trailing_arg
+            set -a having_options $arg
+            set -a option_values $cmdline[(math $argi + 1)]
+            set argi (math $argi + 1)
+          else
+            set last_arg_is_option_argument true
+          end
+        else
+          set -a having_options $arg
+          set -a option_values ''
+        end
+      case '-*'
+        set -l end_of_parsing false
+
+        set -l arg_length (string length -- $arg)
+        set -l i 2
+        while not $end_of_parsing; and test $i -le $arg_length
+          set -l option "-$(string sub -s $i -l 1 -- $arg)"
+          set -l trailing_chars "$(string sub -s (math $i + 1) -- $arg)"
+          set -l option_type (_nbfc_service_get_option $option)
+
+          if test "$option_type" = '0'
+            set -a having_options $option
+            set -a option_values ''
+            test $i -lt $arg_length && set -a leading_stacked_short_options $option
+          else if test "$option_type" = '1'
+            set end_of_parsing true
+
+            if test -n "$trailing_chars"
+              set -a having_options $option
+              set -a option_values $trailing_chars
+            else if $have_trailing_arg
+              set -a having_options $option
+              set -a option_values $cmdline[(math $argi + 1)]
+              set argi (math $argi + 1)
+            else
+              set last_arg_is_option_argument true
+            end
+          else if test "$option_type" = '?'
+            set end_of_parsing true
+            set -a having_options $option
+            set -a option_values "$trailing_chars" # may be empty
+          end
+
+          set i (math $i + 1)
+        end
+      case '*'
+        set -a positionals $arg
+    end
+
+    set argi (math $argi + 1)
+  end
+
+  set -g __QUERY_CACHE_POSITIONALS    $positionals
+  set -g __QUERY_CACHE_HAVING_OPTIONS $having_options
+  set -g __QUERY_CACHE_OPTION_VALUES  $option_values
+  set -g __QUERY_CACHE_LEADING_STACKED_OPTIONS $leading_stacked_short_options
+
+  set -l cmdline_last_arg (commandline -ct | string unescape)
+  set -g __QUERY_CACHE_CURRENT_ARG $cmdline_last_arg
+
+  $last_arg_is_option_argument && return
+
+  set -l split (string split -m1 -- '=' $cmdline_last_arg)
+  if test $status -eq 0 && contains -- (_nbfc_service_get_option $split[1]) '1' '?'
+    set -g __QUERY_CACHE_CURRENT_ARG $split[2]
+    return
+  end
+
+  set -l arg_length (string length -- $cmdline_last_arg)
+  set -l i 2
+  while test $i -le $arg_length
+    set -l option "-$(string sub -s $i -l 1 -- $cmdline_last_arg)"
+    if contains -- (_nbfc_service_get_option $option) '1' '?'
+      set -g __QUERY_CACHE_CURRENT_ARG (string sub -s (math $i + 1) -- $cmdline_last_arg)
+      return
+    end
+
+    set i (math $i + 1)
   end
 end
 
-set -l prog "nbfc_service"
-set -l query "_nbfc_service_fish_query"
+function _nbfc_service__prepare
+  _nbfc_service__query_init \
+    '=>-h --help -r --read-only -f --fork -d --debug -c= --config-file= -e= --embedded-controller='
+  return 0
+end
+
+set -l prog 'nbfc_service'
+set -l P '_nbfc_service__prepare'
+set -l has_option '_nbfc_service__has_option'
 
 # Delete existing completions
 complete -c $prog -e
@@ -198,18 +163,17 @@ complete -c $prog -e
 complete -c $prog -x
 
 # command nbfc_service
-set -l opts "-h,--help,-r,--read-only,-f,--fork,-d,--debug,-c=,--config-file=,-e=,--embedded-controller="
-set -l C000 "not $query '$opts' has_option -h --help"
-set -l C001 "not $query '$opts' has_option -r --read-only"
-set -l C002 "not $query '$opts' has_option -f --fork"
-set -l C003 "not $query '$opts' has_option -d --debug"
-set -l C004 "not $query '$opts' has_option -c --config-file"
-set -l C005 "not $query '$opts' has_option -e --embedded-controller"
-complete -c $prog -n $C000 -s h -l help -d 'show this help message and exit' -f
-complete -c $prog -n $C001 -s r -l read-only -d 'Start in read-only mode' -f
-complete -c $prog -n $C002 -s f -l fork -d 'Switch process to background after sucessfully started' -f
-complete -c $prog -n $C003 -s d -l debug -d 'Enable tracing of reads and writes of the embedded controller' -f
-complete -c $prog -n $C004 -s c -l config-file -d 'Use alternative config file (default @SYSCONFDIR@/nbfc/nbfc.json)' -Fr
-complete -c $prog -n $C005 -s e -l embedded-controller -d 'Specify embedded controller to use' -x -a 'dummy dev_port ec_sys acpi_ec'
+set -l C000 "not $has_option -h --help"
+set -l C001 "not $has_option -r --read-only"
+set -l C002 "not $has_option -f --fork"
+set -l C003 "not $has_option -d --debug"
+set -l C004 "not $has_option -c --config-file"
+set -l C005 "not $has_option -e --embedded-controller"
+complete -c $prog -n $P -n $C000 -s h -l help -d 'show this help message and exit' -f
+complete -c $prog -n $P -n $C001 -s r -l read-only -d 'Start in read-only mode' -f
+complete -c $prog -n $P -n $C002 -s f -l fork -d 'Switch process to background after successfully started' -f
+complete -c $prog -n $P -n $C003 -s d -l debug -d 'Enable tracing of reads and writes of the embedded controller' -f
+complete -c $prog -n $P -n $C004 -s c -l config-file -d 'Use alternative config file (default @SYSCONFDIR@/nbfc/nbfc.json)' -Fr
+complete -c $prog -n $P -n $C005 -s e -l embedded-controller -d 'Specify embedded controller to use' -x -a 'dummy dev_port ec_sys acpi_ec'
 
 # vim: ft=fish ts=2 sts=2 sw=2 et

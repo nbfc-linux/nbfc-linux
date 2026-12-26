@@ -33,19 +33,20 @@ class StructDefinition:
 
 class FieldDefinition:
     def __init__(self, name_, type_, **optional):
-        type           = type_.replace('const char*', 'str')
-        type           = type.replace('(', '_')
-        type           = type.replace(')', '_')
-        type           = type.replace(' ', '_')
-        type           = type.strip('_')
-        self.name      = name_
-        self.var       = optional.get('var', self.name.replace('-', '_'))
-        self.type      = type_
-        self.help      = optional.get('help', "")
-        self.valid     = optional.get('valid', None)
-        self.required  = optional.get('required', True)
-        self.default   = optional.get('default', None)
-        self.from_json = optional.get('from_json', '%s_FromJson' % type)
+        type                = type_.replace('const char*', 'str')
+        type                = type.replace('(', '_')
+        type                = type.replace(')', '_')
+        type                = type.replace(' ', '_')
+        type                = type.strip('_')
+        self.name           = name_
+        self.var            = optional.get('var', self.name.replace('-', '_'))
+        self.type           = type_
+        self.help           = optional.get('help', "")
+        self.valid          = optional.get('valid', None)
+        self.valid_readable = optional.get('valid_readable', None)
+        self.required       = optional.get('required', True)
+        self.default        = optional.get('default', None)
+        self.from_json      = optional.get('from_json', '%s_FromJson' % type)
 
     def __repr__(self):
         return f'''Field({repr(self.name)}, {self.type}, help = {repr(self.help)})'''
@@ -181,46 +182,25 @@ def parse_xml_file(file):
     xml_remove_comments(root)
     return handle_xml_node(root, structs['ModelConfig'])
 
-def get_set_field_for_struct(struct):
-    length = len(struct)
-    if length < 8:  return 'uint8_t'
-    if length < 16: return 'uint16_t'
-    return 'uint32_t'
-
 def write_header(fh):
     p = lambda *a,**kw: print(*a, **kw, file=fh)
 
     p('/* Auto generated code %r */\n' % sys.argv);
     for name, struct in structs.items():
-        _set_field_type = get_set_field_for_struct(struct)
-
         p(f'struct {name} {{')
         for field in struct:
             p(f'\t{field.type:<15} {field.var};')
-        p(f'\t{_set_field_type:<15} _set;')
+        p(f'\tstruct {{')
+        for field in struct:
+            p(f'\t\tbool {field.var:<15} : 1;')
+        p(f'\t}} isset;')
         p('};')
         p('')
         p(f'typedef struct {name} {name};')
         p(f'declare_array_of({name});')
-        p(f'Error* {struct.name}_FromJson({struct.name}*, const nx_json*);')
-        p(f'Error* {struct.name}_ValidateFields({struct.name}*);')
+        p(f'Error {struct.name}_FromJson({struct.name}*, const nx_json*);')
+        p(f'Error {struct.name}_ValidateFields({struct.name}*);')
         p('')
-
-        for i, field in enumerate(struct):
-            p(f'static inline void {name}_Set_{field.var}({name}* o) {{')
-            p(f'\to->_set |= (1 << {i});')
-            p(f'}}')
-            p('')
-
-            p(f'static inline void {name}_UnSet_{field.var}({name}* o) {{')
-            p(f'\to->_set &= ~(1 << {i});')
-            p(f'}}')
-            p('')
-
-            p(f'static inline bool {name}_IsSet_{field.var}(const {name}* o) {{')
-            p(f'\treturn o->_set & (1 << {i});')
-            p(f'}}')
-            p('')
 
 def write_source(fh):
     p = lambda *a,**kw: print(*a, **kw, file=fh)
@@ -234,17 +214,18 @@ def write_source(fh):
 def write_validate_fields(struct, fh):
     p = lambda *a,**kw: print(*a, **kw, file=fh)
 
-    p(f'Error* {struct.name}_ValidateFields({struct.name}* self) {{', end='')
+    p(f'Error {struct.name}_ValidateFields({struct.name}* self) {{')
+    p(f'\t(void) self;')
     for field in struct:
         if field.required == False:
             is_unset = 'false'
         else:
-            is_unset = f'! {struct.name}_IsSet_{field.var}(self)'
+            is_unset = f'! self->isset.{field.var}'
 
         if field.default is not None:
             set_or_throw = f'self->{field.var} = {field.default}'
         else:
-            set_or_throw = f'return err_stringf(0, "%s: %s", "{field.name}", "Missing option")'
+            set_or_throw = f'return err_stringf("%s: %s", "{field.name}", "Missing option")'
 
         if field.valid is not None:
             is_valid = field.valid.replace('parameter', f'self->{field.var}')
@@ -254,7 +235,7 @@ def write_validate_fields(struct, fh):
         p(f'\t\t{set_or_throw};')
         if field.valid is not None:
             p(f'\telse if (! ({is_valid}))')
-            p(f'\t\treturn err_stringf(0, "%s: %s", "{field.name}", "requires: {field.valid}");')
+            p(f'\t\treturn err_stringf("%s: %s", "{field.name}", "requires: {field.valid_readable}");')
 
     p('\treturn err_success();')
     p('}\n')
@@ -262,27 +243,27 @@ def write_validate_fields(struct, fh):
 def write_parse_struct(struct, fh):
     p = lambda *a,**kw: print(*a, **kw, file=fh)
 
-    p(f'Error* {struct.name}_FromJson({struct.name}* obj, const nx_json* json) {{')
-    p( '\tError* e;')
+    p(f'Error {struct.name}_FromJson({struct.name}* obj, const nx_json* json) {{')
+    p( '\tError e;')
     p(f'\tmemset(obj, 0, sizeof(*obj));')
     p('')
     p( '\tif (!json || json->type != NX_JSON_OBJECT)')
-    p( '\t\treturn err_string(0, "Not a JSON object");')
+    p( '\t\treturn err_string("Not a JSON object");')
     p( '')
     p( '\tnx_json_for_each(c, json) {')
-    p( '\t\tif (!strcmp(c->key, "Comment"))')
+    p( '\t\tif (!strcmp(c->key, "#") || !strcmp(c->key, "Comment"))')
     p( '\t\t\tcontinue;')
 
     for field in struct:
         p(f'\t\telse if (!strcmp(c->key, "{field.name}")) {{')
         p(f'\t\t\te = {field.from_json}(&obj->{field.var}, c);')
         p(f'\t\t\tif (!e)')
-        p(f'\t\t\t\t{struct.name}_Set_{field.var}(obj);')
+        p(f'\t\t\t\tobj->isset.{field.var} = true;')
         p(f'\t\t}}')
 
     p( '\t\telse')
-    p( '\t\t\te = err_string(0, "Unknown option");')
-    p( '\t\tif (e) return err_string(e, c->key);')
+    p( '\t\t\te = err_string("Unknown option");')
+    p( '\t\tif (e) return err_chain_string(e, c->key);')
     p( '\t}')
     p( '\treturn err_success();')
     p( '}')

@@ -18,24 +18,33 @@ options:
   - option_strings: ["-C", "--no-color"]
     help: "Disable colored output"
 ---
-prog: "ec_probe load"
-help: "Load a previously made dump into the embedded controller"
-positionals:
-  - number: 1
-    metavar: "FILE"
-    complete: ["file"]
----
+# prog: "ec_probe load"
+# help: "Load a previously made dump into the embedded controller"
+# positionals:
+#   - number: 1
+#     metavar: "FILE"
+#     complete: ["file"]
+# ---
 prog: "ec_probe read"
 help: "Read a byte from a EC register"
 options:
   - option_strings: ["-w", "--word"]
     help: "Combine two registers into one"
 
+  - option_strings: ["-m", "--map"]
+    metavar: "FILE"
+    help: "Specify map file for resolving register names"
+    complete: ["file"]
+    capture: '_EC_PROBE_MAP_FILE'
+
 positionals:
   - number: 1
     metavar: "REGISTER"
     help: "Register source"
-    complete: ["range", 0, 255]
+    complete: ['combine', [
+      ["range", 0, 255],
+      ["exec", '_ec_probe_complete_map_register']
+    ]]
 ---
 prog: "ec_probe write"
 help: "Write a byte to a EC register"
@@ -43,28 +52,146 @@ options:
   - option_strings: ["-w", "--word"]
     help: "Combine two registers into one"
 
+  - option_strings: ["-m", "--map"]
+    metavar: "FILE"
+    help: "Specify map file for resolving register names"
+    complete: ["file"]
+    capture: '_EC_PROBE_MAP_FILE'
+
 positionals:
   - number: 1
     metavar: "REGISTER"
     help: "Register destination"
-    complete: ["range", 0, 255]
+    complete: ['combine', [
+      ["range", 0, 255],
+      ["exec", '_ec_probe_complete_map_register']
+    ]]
 
   - number: 2
     metavar: "VALUE"
     help: "Value to write"
     complete: ["integer"]
 ---
+prog: "ec_probe read_bit"
+help: "Read a bit from a EC register"
+options:
+  - option_strings: ["-m", "--map"]
+    metavar: "FILE"
+    help: "Specify map file for resolving register names"
+    complete: ["file"]
+    capture: '_EC_PROBE_MAP_FILE'
+
+positionals:
+  - number: 1
+    metavar: "REGISTER"
+    help: "Register source"
+    complete: ['combine', [
+      ["range", 0, 255],
+      ["exec", '_ec_probe_complete_map_register']
+    ]]
+
+  - number: 2
+    metavar: "BIT-OFFSET"
+    help: "Bit offset (0-7)"
+    complete: ["range", 0, 7]
+---
+prog: "ec_probe write_bit"
+help: "Write a bit to a EC register"
+options:
+  - option_strings: ["-d", "--dry"]
+    help: "Print the resulting value without writing it"
+
+  - option_strings: ["-m", "--map"]
+    metavar: "FILE"
+    help: "Specify map file for resolving register names"
+    complete: ["file"]
+    capture: '_EC_PROBE_MAP_FILE'
+
+positionals:
+  - number: 1
+    metavar: "REGISTER"
+    help: "Register destination"
+    complete: ['combine', [
+      ["range", 0, 255],
+      ["exec", '_ec_probe_complete_map_register']
+    ]]
+
+  - number: 2
+    metavar: "BIT-OFFSET"
+    help: "Bit offset (0-7)"
+    complete: ["range", 0, 7]
+
+  - number: 3
+    metavar: "VALUE"
+    help: "Value to write"
+    complete: ["choices", ["0", "1"]]
+---
+prog: "ec_probe probe"
+help: "Write values to a register periodically"
+options:
+  - option_strings: ["-d", "--dry"]
+    help: "Do not write to the register"
+
+  - option_strings: ["-m", "--map"]
+    metavar: "FILE"
+    help: "Specify map file for resolving register names"
+    complete: ["file"]
+    capture: '_EC_PROBE_MAP_FILE'
+
+  - option_strings: ["-r", "--read"]
+    metavar: "REGISTER"
+    help: "Report a register's value (8-bit)"
+    complete: ['combine', [
+      ["range", 0, 255],
+      ["exec", '_ec_probe_complete_map_register']
+    ]]
+
+  - option_strings: ["--read-word"]
+    metavar: "REGISTER"
+    help: "Report a register's value (16-bit)"
+    complete: ['combine', [
+      ["range", 0, 255],
+      ["exec", '_ec_probe_complete_map_register']
+    ]]
+
+  - option_strings: ["-w", "--word"]
+    help: "Combine two registers into one (for writing only)"
+
+  - option_strings: ["-i", "--interval"]
+    metavar: "seconds"
+    help: "Specify interval for writing (seconds)"
+    complete: ["float"]
+
+  - option_strings: ["-t", "--timespan"]
+    metavar: "seconds"
+    help: "Specify how long to run (seconds)"
+    complete: ["integer"]
+
+positionals:
+  - number: 1
+    metavar: "REGISTER"
+    help: "Register destination"
+    complete: ['combine', [
+      ["range", 0, 255],
+      ["exec", '_ec_probe_complete_map_register']
+    ]]
+
+  - number: 2
+    metavar: "VALUES"
+    help: "Values to write"
+    complete: ["none"]
+---
 prog: "ec_probe monitor"
 help: "Monitor all EC registers for changes"
 options:
   - option_strings: ["-i", "--interval"]
     metavar: "seconds"
-    help: "Monitored timespan"
+    help: "Specify poll interval (seconds)"
     complete: ["float"]
 
   - option_strings: ["-t", "--timespan"]
     metavar: "seconds"
-    help: "Set poll intervall"
+    help: "Specify how long to run (seconds)"
     complete: ["integer"]
 
   - option_strings: ["-r", "--report"]
@@ -76,28 +203,44 @@ options:
     help: "Blanks out consecutive duplicate readings"
 
   - option_strings: ["-d", "--decimal"]
-    help: "Output readings in decimal format instead of hexadecimal format"
+    help: "Output register readings in decimal format"
+
+  - option_strings: ['-C', '--cpu']
+    help: "Record CPU temperatures"
+
+  - option_strings: ['-G', '--gpu']
+    help: "Record GPU temperatures"
 ---
 prog: "ec_probe watch"
 help: "Monitor all EC registers for changes (alternative version)"
 options:
   - option_strings: ["-i", "--interval"]
     metavar: "seconds"
-    help: "Sets the update interval in seconds"
+    help: "Specify poll interval (seconds)"
     complete: ["float"]
 
   - option_strings: ["-t", "--timespan"]
     metavar: "seconds"
-    help: "Sets how many seconds the program will run"
+    help: "Specify how long to run (seconds)"
     complete: ["integer"]
 ---
 prog: "ec_probe acpi_call"
 help: "Call an ACPI method"
+options:
+  - option_strings: ["-m", "--map"]
+    metavar: "FILE"
+    help: "Specify map file for resolving methods"
+    complete: ["file"]
+    capture: '_EC_PROBE_MAP_FILE'
+
+  - option_strings: ["-d", "--dry"]
+    help: "Print the ACPI command without executing it"
+
 positionals:
   - number: 1
     metavar: "METHOD"
     help: "Method to call"
-    complete: ["none"]
+    complete: ["exec", "_ec_probe_complete_map_method"]
 
   - number: 2
     metavar: "ARG1"
@@ -138,6 +281,53 @@ positionals:
     metavar: "ARG8"
     help: "Eighth argument"
     complete: ["integer"]
+---
+prog: "ec_probe graph"
+help: "Visualize recordings made by `ec_probe monitor -r`"
+options:
+  - option_strings: ["-d", "--decimal"]
+    help: "Read register values as decimal numbers"
+
+  - option_strings: ["--register-color"]
+    metavar: "COLOR"
+    help: "Specify color for drawing register line"
+    complete: ["none"]
+
+  - option_strings: ["--cpu-color"]
+    metavar: "COLOR"
+    help: "Specify color for drawing CPU temperature line"
+    complete: ["none"]
+
+  - option_strings: ["--gpu-color"]
+    metavar: "COLOR"
+    help: "Specify color for drawing GPU temperature line"
+    complete: ["none"]
+
+positionals:
+  - number: 1
+    metavar: "FILE"
+    help: "CSV file containing the recordings"
+    complete: ["file"]
+---
+prog: "ec_probe evaluate"
+help: "Calculate correlation between registers and CPU/GPU temperature"
+options:
+  - option_strings: ["-d", "--decimal"]
+    help: "Read register values as decimal numbers"
+
+positionals:
+  - number: 1
+    metavar: "FILE"
+    help: "CSV file containing the recordings"
+    complete: ["file"]
+---
+prog: "ec_probe lua"
+help: "Execute a Lua file"
+positionals:
+  - number: 1
+    metavar: "FILE"
+    help: "Lua source file"
+    complete: ["file"]
 ---
 prog: "ec_probe shell"
 help: "Read commands from STDIN"

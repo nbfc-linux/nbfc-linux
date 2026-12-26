@@ -2,396 +2,355 @@
 # crazy-complete: A tool that creates robust and reliable autocompletion scripts for Bash, Fish and Zsh.
 # For more information, visit: https://github.com/crazy-complete/crazy-complete
 
-_nbfc_parse_commandline() {
+_nbfc__dequote() {
+  local in="$1" len=${#1} i=0 result='' ___break_pos=-1 ___in_quotes=0
+
+  for ((; i < len; ++i)); do
+    case "${in:i:1}" in
+      "'")
+        ___in_quotes=1
+        for ((++i; i < len; ++i)); do
+          [[ "${in:i:1}" == "'" ]] && { ___in_quotes=0; break; }
+          result+="${in:i:1}"
+        done;;
+      '"')
+        ___in_quotes=2
+        for ((++i; i < len; ++i)); do
+          [[ "${in:i:1}" == '"' ]] && { ___in_quotes=0; break; }
+
+          if [[ "${in:i:1}" == '\' ]]; then
+            result+="${in:$((++i)):1}"
+          else
+            result+="${in:i:1}"
+          fi
+        done;;
+      '\')
+        result+="${in:$((++i)):1}";;
+      [$COMP_WORDBREAKS])
+        result+="${in:i:1}"
+        ___break_pos=${#result};;
+      *)
+        result+="${in:i:1}";;
+    esac
+  done
+
+  local -n ___RESULT=$2
+  local -n ___BREAK_POS=$3
+  local -n ___IN_QUOTES=$4
+  ___RESULT="$result"
+  ___BREAK_POS=$___break_pos
+  ___IN_QUOTES=$___in_quotes
+}
+
+_nbfc__dequote_words() {
+  local word dequoted break_pos in_quotes
+
+  words_dequoted=()
+
+  for word in "${words[@]}"; do
+    _nbfc__dequote "$word" dequoted break_pos in_quotes
+    words_dequoted+=("$dequoted")
+  done
+}
+
+_nbfc__parse_commandline() {
   POSITIONALS=()
   END_OF_OPTIONS=0
-  POSITIONAL_NUM=0
 
-  local cmd="${words[0]}" argi arg i char trailing_chars
+  local cmd="root" argi arg i char trailing_chars VAR ARGS
 
-  for ((argi=1; argi < ${#words[@]} - 1; ++argi)); do
-    arg="${words[argi]}"
+  __find_option() {
+    case "$1" in root:addon:install*)
+      case "$2" in
+        --build-from-source) VAR=OPT_build_from_source; ARGS=0; return;;
+        -y|--yes) VAR=OPT_yes; ARGS=0; return;;
+      esac
+    esac
+    case "$1" in root:support*)
+      case "$2" in
+        --upload-firmware) VAR=OPT_upload_firmware; ARGS=0; return;;
+        --print-command) VAR=OPT_print_command; ARGS=0; return;;
+        --create-archive) VAR=OPT_create_archive; ARGS=1; return;;
+      esac
+    esac
+    case "$1" in root:acpi-dump:env*)
+      case "$2" in
+        -p|--prefix) VAR=OPT_prefix; ARGS=1; return;;
+        -u|--unverified) VAR=OPT_unverified; ARGS=0; return;;
+      esac
+    esac
+    case "$1" in root:acpi-dump:methods*)
+      case "$2" in
+        -j|--json) VAR=OPT_json; ARGS=0; return;;
+      esac
+    esac
+    case "$1" in root:acpi-dump:map*)
+      case "$2" in
+        -u|--unverified) VAR=OPT_unverified; ARGS=0; return;;
+      esac
+    esac
+    case "$1" in root:acpi-dump:ec-registers*)
+      case "$2" in
+        -j|--json) VAR=OPT_json; ARGS=0; return;;
+        -u|--unverified) VAR=OPT_unverified; ARGS=0; return;;
+      esac
+    esac
+    case "$1" in root:acpi-dump:registers*)
+      case "$2" in
+        -j|--json) VAR=OPT_json; ARGS=0; return;;
+      esac
+    esac
+    case "$1" in root:acpi-dump*)
+      case "$2" in
+        -d|--dsdt) VAR=OPT_dsdt; ARGS=1; return;;
+        -D|--dsdt-dir) VAR=OPT_dsdt_dir; ARGS=1; return;;
+      esac
+    esac
+    case "$1" in root:test-config:evaluate*)
+      case "$2" in
+        -i|--input) VAR=OPT_input; ARGS=1; return;;
+      esac
+    esac
+    case "$1" in root:test-config:run*)
+      case "$2" in
+        -i|--input) VAR=OPT_input; ARGS=1; return;;
+        -o|--output) VAR=OPT_output; ARGS=1; return;;
+        -g|--gpu) VAR=OPT_gpu; ARGS=1; return;;
+        -c|--cpu) VAR=OPT_cpu; ARGS=1; return;;
+        -I|--interval) VAR=OPT_interval; ARGS=1; return;;
+        -t|--threshold) VAR=OPT_threshold; ARGS=1; return;;
+        -b|--break) VAR=OPT_break; ARGS=1; return;;
+      esac
+    esac
+    case "$1" in root:rate-config*)
+      case "$2" in
+        -H|--full-help) VAR=OPT_full_help; ARGS=0; return;;
+        -a|--all) VAR=OPT_all; ARGS=0; return;;
+        -d|--dsdt) VAR=OPT_dsdt; ARGS=1; return;;
+        -D|--dsdt-dir) VAR=OPT_dsdt_dir; ARGS=1; return;;
+        -m|--min-score) VAR=OPT_min_score; ARGS=1; return;;
+        -i|--input) VAR=OPT_input; ARGS=1; return;;
+        -j|--json) VAR=OPT_json; ARGS=0; return;;
+        --print-rules) VAR=OPT_print_rules; ARGS=0; return;;
+        -r|--rules) VAR=OPT_rules; ARGS=1; return;;
+        -n|--no-download) VAR=OPT_no_download; ARGS=0; return;;
+        -u|--unverified) VAR=OPT_unverified; ARGS=0; return;;
+        -b|--bad) VAR=OPT_bad; ARGS=0; return;;
+        -q|--quiet) VAR=OPT_quiet; ARGS=0; return;;
+        -f|--fan-count) VAR=OPT_fan_count; ARGS=1; return;;
+      esac
+    esac
+    case "$1" in root:update*)
+      case "$2" in
+        -p|--parallel) VAR=OPT_parallel; ARGS=1; return;;
+        -q|--quiet) VAR=OPT_quiet; ARGS=0; return;;
+      esac
+    esac
+    case "$1" in root:sensors:set*)
+      case "$2" in
+        -f|--fan) VAR=OPT_fan; ARGS=1; return;;
+        -a|--algorithm) VAR=OPT_algorithm; ARGS=1; return;;
+        -s|--sensor) VAR=OPT_sensor; ARGS=1; return;;
+        --force) VAR=OPT_force; ARGS=0; return;;
+      esac
+    esac
+    case "$1" in root:set*)
+      case "$2" in
+        -a|--auto) VAR=OPT_auto; ARGS=0; return;;
+        -s|--speed) VAR=OPT_speed; ARGS=1; return;;
+        -f|--fan) VAR=OPT_fan; ARGS=1; return;;
+      esac
+    esac
+    case "$1" in root:config*)
+      case "$2" in
+        -l|--list) VAR=OPT_list; ARGS=0; return;;
+        -s|--set) VAR=OPT_set; ARGS=1; return;;
+        -r|--recommend) VAR=OPT_recommend; ARGS=0; return;;
+        -t|--threshold) VAR=OPT_threshold; ARGS=1; return;;
+      esac
+    esac
+    case "$1" in root:status*)
+      case "$2" in
+        -a|--all) VAR=OPT_all; ARGS=0; return;;
+        -s|--service) VAR=OPT_service; ARGS=0; return;;
+        -f|--fan) VAR=OPT_fan; ARGS=1; return;;
+        -w|--watch) VAR=OPT_watch; ARGS=1; return;;
+        -j|--json) VAR=OPT_json; ARGS=0; return;;
+      esac
+    esac
+    case "$1" in root:restart*)
+      case "$2" in
+        -r|--read-only) VAR=OPT_read_only; ARGS=0; return;;
+      esac
+    esac
+    case "$1" in root:start*)
+      case "$2" in
+        -r|--read-only) VAR=OPT_read_only; ARGS=0; return;;
+      esac
+    esac
+    case "$1" in root*)
+      case "$2" in
+        -h|--help) VAR=OPT_help; ARGS=0; return;;
+        --version) VAR=OPT_version; ARGS=0; return;;
+      esac
+    esac
+    return 1
+  }
+
+  __append_to_array() {
+    local -n arr=$1
+    arr+=("$2")
+  }
+
+  for ((argi=1; argi < cword; ++argi)); do
+    arg="${words_dequoted[argi]}"
 
     case "$arg" in
       --)
         END_OF_OPTIONS=1
-        for ((++argi; argi < ${#words[@]}; ++argi)); do
-          POSITIONALS[POSITIONAL_NUM++]="${words[argi]}"
-        done
-        break;;
-      -)
-        POSITIONALS[POSITIONAL_NUM++]="-";;
-      -*)
-        case "$cmd" in 'nbfc update')
-          case "$arg" in
-            --parallel)
-              OPT_parallel+=("${words[++argi]}")
-              continue;;
-            --parallel=*)
-              OPT_parallel+=("${arg#*=}")
-              continue;;
-            --quiet)
-              OPT_quiet+=(_OPT_ISSET_)
-              continue;;
-          esac
-        esac
+        POSITIONALS+=("${words_dequoted[@]:$((++argi))}")
+        return;;
+      --*=*)
+        if __find_option "$cmd" "${arg%%=*}"
+        then __append_to_array "$VAR" "${arg#*=}"
+        fi;;
+      --*)
+        if __find_option "$cmd" "$arg"; then
+          if [[ "$ARGS" == 1 ]]
+          then __append_to_array "$VAR" "${words_dequoted[++argi]}"
+          else __append_to_array "$VAR" "_OPT_ISSET_"
+          fi
+        fi;;
+      -?*) # ignore '-'
 
-        case "$cmd" in 'nbfc sensors set')
-          case "$arg" in
-            --fan)
-              OPT_fan+=("${words[++argi]}")
-              continue;;
-            --fan=*)
-              OPT_fan+=("${arg#*=}")
-              continue;;
-            --algorithm)
-              OPT_algorithm+=("${words[++argi]}")
-              continue;;
-            --algorithm=*)
-              OPT_algorithm+=("${arg#*=}")
-              continue;;
-            --sensor)
-              OPT_sensor+=("${words[++argi]}")
-              continue;;
-            --sensor=*)
-              OPT_sensor+=("${arg#*=}")
-              continue;;
-            --force)
-              OPT_force+=(_OPT_ISSET_)
-              continue;;
-          esac
-        esac
-
-        case "$cmd" in 'nbfc set')
-          case "$arg" in
-            --auto)
-              OPT_auto+=(_OPT_ISSET_)
-              continue;;
-            --speed)
-              OPT_speed+=("${words[++argi]}")
-              continue;;
-            --speed=*)
-              OPT_speed+=("${arg#*=}")
-              continue;;
-            --fan)
-              OPT_fan+=("${words[++argi]}")
-              continue;;
-            --fan=*)
-              OPT_fan+=("${arg#*=}")
-              continue;;
-          esac
-        esac
-
-        case "$cmd" in 'nbfc config')
-          case "$arg" in
-            --list)
-              OPT_list+=(_OPT_ISSET_)
-              continue;;
-            --set)
-              OPT_set+=("${words[++argi]}")
-              continue;;
-            --set=*)
-              OPT_set+=("${arg#*=}")
-              continue;;
-            --apply)
-              OPT_apply+=("${words[++argi]}")
-              continue;;
-            --apply=*)
-              OPT_apply+=("${arg#*=}")
-              continue;;
-            --recommend)
-              OPT_recommend+=(_OPT_ISSET_)
-              continue;;
-          esac
-        esac
-
-        case "$cmd" in 'nbfc status')
-          case "$arg" in
-            --all)
-              OPT_all+=(_OPT_ISSET_)
-              continue;;
-            --service)
-              OPT_service+=(_OPT_ISSET_)
-              continue;;
-            --fan)
-              OPT_fan+=("${words[++argi]}")
-              continue;;
-            --fan=*)
-              OPT_fan+=("${arg#*=}")
-              continue;;
-            --watch)
-              OPT_watch+=("${words[++argi]}")
-              continue;;
-            --watch=*)
-              OPT_watch+=("${arg#*=}")
-              continue;;
-          esac
-        esac
-
-        case "$cmd" in 'nbfc restart')
-          case "$arg" in
-            --read-only)
-              OPT_read_only+=(_OPT_ISSET_)
-              continue;;
-          esac
-        esac
-
-        case "$cmd" in 'nbfc start')
-          case "$arg" in
-            --read-only)
-              OPT_read_only+=(_OPT_ISSET_)
-              continue;;
-          esac
-        esac
-
-        case "$cmd" in nbfc)
-          case "$arg" in
-            --help)
-              OPT_help+=(_OPT_ISSET_)
-              continue;;
-            --version)
-              OPT_version+=(_OPT_ISSET_)
-              continue;;
-          esac
-        esac
         for ((i=1; i < ${#arg}; ++i)); do
           char="${arg:$i:1}"
           trailing_chars="${arg:$((i + 1))}"
-          case "$cmd" in 'nbfc update')
-            case "$char" in
-              p)
-                if [[ -n "$trailing_chars" ]]
-                then OPT_parallel+=("$trailing_chars")
-                else OPT_parallel+=("${words[++argi]}")
-                fi
-                continue 2;;
-              q)
-                OPT_quiet+=(_OPT_ISSET_);;
-            esac
-          esac
 
-          case "$cmd" in 'nbfc sensors set')
-            case "$char" in
-              f)
-                if [[ -n "$trailing_chars" ]]
-                then OPT_fan+=("$trailing_chars")
-                else OPT_fan+=("${words[++argi]}")
-                fi
-                continue 2;;
-              a)
-                if [[ -n "$trailing_chars" ]]
-                then OPT_algorithm+=("$trailing_chars")
-                else OPT_algorithm+=("${words[++argi]}")
-                fi
-                continue 2;;
-              s)
-                if [[ -n "$trailing_chars" ]]
-                then OPT_sensor+=("$trailing_chars")
-                else OPT_sensor+=("${words[++argi]}")
-                fi
-                continue 2;;
-            esac
-          esac
-
-          case "$cmd" in 'nbfc set')
-            case "$char" in
-              a)
-                OPT_auto+=(_OPT_ISSET_);;
-              s)
-                if [[ -n "$trailing_chars" ]]
-                then OPT_speed+=("$trailing_chars")
-                else OPT_speed+=("${words[++argi]}")
-                fi
-                continue 2;;
-              f)
-                if [[ -n "$trailing_chars" ]]
-                then OPT_fan+=("$trailing_chars")
-                else OPT_fan+=("${words[++argi]}")
-                fi
-                continue 2;;
-            esac
-          esac
-
-          case "$cmd" in 'nbfc config')
-            case "$char" in
-              l)
-                OPT_list+=(_OPT_ISSET_);;
-              s)
-                if [[ -n "$trailing_chars" ]]
-                then OPT_set+=("$trailing_chars")
-                else OPT_set+=("${words[++argi]}")
-                fi
-                continue 2;;
-              a)
-                if [[ -n "$trailing_chars" ]]
-                then OPT_apply+=("$trailing_chars")
-                else OPT_apply+=("${words[++argi]}")
-                fi
-                continue 2;;
-              r)
-                OPT_recommend+=(_OPT_ISSET_);;
-            esac
-          esac
-
-          case "$cmd" in 'nbfc status')
-            case "$char" in
-              a)
-                OPT_all+=(_OPT_ISSET_);;
-              s)
-                OPT_service+=(_OPT_ISSET_);;
-              f)
-                if [[ -n "$trailing_chars" ]]
-                then OPT_fan+=("$trailing_chars")
-                else OPT_fan+=("${words[++argi]}")
-                fi
-                continue 2;;
-              w)
-                if [[ -n "$trailing_chars" ]]
-                then OPT_watch+=("$trailing_chars")
-                else OPT_watch+=("${words[++argi]}")
-                fi
-                continue 2;;
-            esac
-          esac
-
-          case "$cmd" in 'nbfc restart')
-            case "$char" in
-              r)
-                OPT_read_only+=(_OPT_ISSET_);;
-            esac
-          esac
-
-          case "$cmd" in 'nbfc start')
-            case "$char" in
-              r)
-                OPT_read_only+=(_OPT_ISSET_);;
-            esac
-          esac
-
-          case "$cmd" in nbfc)
-            case "$char" in
-              h)
-                OPT_help+=(_OPT_ISSET_);;
-            esac
-          esac
-        done;;
+          if __find_option "$cmd" "-$char"; then
+            if [[ "$ARGS" == 1 ]]; then
+              if [[ -n "$trailing_chars" ]]
+              then __append_to_array "$VAR" "$trailing_chars"
+              else __append_to_array "$VAR" "${words_dequoted[++argi]}"
+              fi
+              break;
+            else
+              __append_to_array "$VAR" "_OPT_ISSET_"
+            fi
+          fi
+        done
+        ;;
       *)
-        POSITIONALS[POSITIONAL_NUM++]="$arg"
-        if (( POSITIONAL_NUM == 2 )); then
-          case "$arg" in
-            list)
-              cmd+=" list";;
-            show)
-              cmd+=" show";;
-            set)
-              cmd+=" set";;
-            *) cmd+=" $arg";;
-          esac
-        fi
-
-        if (( POSITIONAL_NUM == 1 )); then
-          case "$arg" in
-            start)
-              cmd+=" start";;
-            stop)
-              cmd+=" stop";;
-            restart)
-              cmd+=" restart";;
-            status)
-              cmd+=" status";;
-            config)
-              cmd+=" config";;
-            set)
-              cmd+=" set";;
-            sensors)
-              cmd+=" sensors";;
-            update)
-              cmd+=" update";;
-            wait-for-hwmon)
-              cmd+=" wait-for-hwmon";;
-            get-model-name)
-              cmd+=" get-model-name";;
-            warranty)
-              cmd+=" warranty";;
-            donate)
-              cmd+=" donate";;
-            help)
-              cmd+=" help";;
-            *) cmd+=" $arg";;
-          esac
-        fi
+        POSITIONALS+=("$arg")
+        case "$cmd|${#POSITIONALS[@]}" in
+          'root|1') cmd+=":$arg";;
+          'root:sensors|2') cmd+=":$arg";;
+          'root:test-config|2') cmd+=":$arg";;
+          'root:acpi-dump|2') cmd+=":$arg";;
+          'root:addon|2') cmd+=":$arg";;
+        esac
         ;;
     esac
   done
 
-  for ((; argi < ${#words[@]}; ++argi)); do
-    arg="${words[$argi]}"
-
-    case "$arg" in
-      -) POSITIONALS[POSITIONAL_NUM++]="$arg";;
-      -*);;
-      *) POSITIONALS[POSITIONAL_NUM++]="$arg";;
+  for ((; argi <= cword; ++argi)); do
+    case "${words_dequoted[argi]}" in
+      -?*);;
+      *) POSITIONALS+=("${words_dequoted[argi]}");;
     esac
   done
 }
 
-_nbfc_exec() {
+_nbfc__exec() {
   local item desc
 
   while IFS=$'\t' read -r item desc; do
-    if [[ "$item" == "$cur"* ]]; then
-      COMPREPLY+=("$(printf '%q' "$item")")
-    fi
+    [[ "$item" == "$cur"* ]] && COMPREPLY+=("$item")
   done < <(eval "$1")
 }
 
-_nbfc_prefix_compreply() {
-  local i=0 prefix="$1"
+_nbfc__prefix_compreply() {
+  [[ "$cur" == *[$COMP_WORDBREAKS]* ]] && return
+
+  local i prefix="$1"
   for ((i=0; i < ${#COMPREPLY[@]}; ++i)); do
     COMPREPLY[i]="$prefix${COMPREPLY[i]}"
   done
 }
 
+_nbfc__sq_quote() {
+  local s="$1"
+  local q="'" e="'\\''"
+  printf '%s' "${s//"$q"/$e}"
+}
+
+_nbfc__dq_quote() {
+  local s="$1"
+  local s_bt='`' r_bt='\`'
+  local s_dl='$' r_dl='\$'
+  local s_dq='"' r_dq='\"'
+  s="${s//\\/\\\\}"
+  s="${s//"$s_bt"/$r_bt}"
+  s="${s//"$s_dl"/$r_dl}"
+  s="${s//"$s_dq"/$r_dq}"
+  printf '%s' "$s"
+}
+
 _nbfc() {
-  local cur prev words cword split
-  _init_completion -n = || return
+  local cur prev words cword split words_dequoted
+  _init_completion -n =: || return
+  _CC_CUR="$cur"
+  local _cc_break _cc_inq
+  _nbfc__dequote "$cur" cur _cc_break _cc_inq
+  compopt -o noquote
+  _nbfc__dequote_words
 
-  local END_OF_OPTIONS POSITIONALS POSITIONAL_NUM
-  local -a OPT_help OPT_version
+  local END_OF_OPTIONS POSITIONALS
+  local -a OPT_help OPT_version OPT_read_only OPT_all OPT_service OPT_fan
+  local -a OPT_watch OPT_json OPT_list OPT_set OPT_recommend OPT_threshold
+  local -a OPT_auto OPT_speed OPT_algorithm OPT_sensor OPT_force OPT_parallel
+  local -a OPT_quiet OPT_full_help OPT_dsdt OPT_dsdt_dir OPT_min_score OPT_input
+  local -a OPT_print_rules OPT_rules OPT_no_download OPT_unverified OPT_bad
+  local -a OPT_fan_count OPT_output OPT_gpu OPT_cpu OPT_interval OPT_break
+  local -a OPT_prefix OPT_upload_firmware OPT_print_command OPT_create_archive
+  local -a OPT_build_from_source OPT_yes
+  _nbfc__parse_commandline
 
-  _nbfc_parse_commandline
-
-  local COMP_WORDBREAKS=''
-
-  if (( 0 < POSITIONAL_NUM )); then
+  if (( 0 < ${#POSITIONALS[@]} )); then
     case "${POSITIONALS[0]}" in
-      start) _nbfc_start && return 0 || return 1;;
-      stop) _nbfc_stop && return 0 || return 1;;
-      restart) _nbfc_restart && return 0 || return 1;;
-      status) _nbfc_status && return 0 || return 1;;
-      config) _nbfc_config && return 0 || return 1;;
-      set) _nbfc_set && return 0 || return 1;;
-      sensors) _nbfc_sensors && return 0 || return 1;;
-      update) _nbfc_update && return 0 || return 1;;
-      wait-for-hwmon) _nbfc_wait_for_hwmon && return 0 || return 1;;
-      get-model-name) _nbfc_get_model_name && return 0 || return 1;;
-      warranty) _nbfc_warranty && return 0 || return 1;;
-      donate) _nbfc_donate && return 0 || return 1;;
-      help) _nbfc_help && return 0 || return 1;;
+      start) _nbfc_start && return 0;;
+      stop);;
+      restart) _nbfc_restart && return 0;;
+      status) _nbfc_status && return 0;;
+      config) _nbfc_config && return 0;;
+      set) _nbfc_set && return 0;;
+      sensors) _nbfc_sensors && return 0;;
+      update) _nbfc_update && return 0;;
+      rate-config) _nbfc_rate_config && return 0;;
+      test-config) _nbfc_test_config && return 0;;
+      acpi-dump) _nbfc_acpi_dump && return 0;;
+      wait-for-hwmon);;
+      get-model-name);;
+      xml2json) _nbfc_xml2json && return 0;;
+      warranty);;
+      support) _nbfc_support && return 0;;
+      faq);;
+      help);;
+      addon) _nbfc_addon && return 0;;
     esac
   fi
 
   if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
-    local -a opts=()
-    (( ! ${#OPT_help} )) && opts+=(-h --help)
-    (( ! ${#OPT_version} )) && opts+=(--version)
-    COMPREPLY=($(compgen -W "${opts[*]}" -- "$cur"))
+    local -a opts
+    (( ! ${#OPT_help[@]} )) && opts+=(-h --help)
+    (( ! ${#OPT_version[@]} )) && opts+=(--version)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
     [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
     return 1
   fi
 
-  test "$POSITIONAL_NUM" -eq 1 && {
-    COMPREPLY=($(compgen -W 'start stop restart status config set sensors update wait-for-hwmon get-model-name warranty donate help' -- "$cur"))
+  (( ${#POSITIONALS[@]} == 1 )) && {
+    COMPREPLY=($(compgen -W 'start stop restart status config set sensors update rate-config test-config acpi-dump wait-for-hwmon get-model-name xml2json warranty support faq help addon' -- "$cur"))
     return 0;
   }
 
@@ -399,17 +358,10 @@ _nbfc() {
 }
 
 _nbfc_start() {
-  local END_OF_OPTIONS POSITIONALS POSITIONAL_NUM
-  local -a OPT_read_only OPT_help OPT_version
-
-  _nbfc_parse_commandline
-
-  local COMP_WORDBREAKS=''
-
   if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
-    local -a opts=()
-    (( ! ${#OPT_read_only} )) && opts+=(-r --read-only)
-    COMPREPLY=($(compgen -W "${opts[*]}" -- "$cur"))
+    local -a opts
+    (( ! ${#OPT_read_only[@]} )) && opts+=(-r --read-only)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
     [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
     return 1
   fi
@@ -417,22 +369,11 @@ _nbfc_start() {
   return 1
 }
 
-_nbfc_stop() {
-  return 0
-}
-
 _nbfc_restart() {
-  local END_OF_OPTIONS POSITIONALS POSITIONAL_NUM
-  local -a OPT_read_only OPT_help OPT_version
-
-  _nbfc_parse_commandline
-
-  local COMP_WORDBREAKS=''
-
   if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
-    local -a opts=()
-    (( ! ${#OPT_read_only} )) && opts+=(-r --read-only)
-    COMPREPLY=($(compgen -W "${opts[*]}" -- "$cur"))
+    local -a opts
+    (( ! ${#OPT_read_only[@]} )) && opts+=(-r --read-only)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
     [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
     return 1
   fi
@@ -441,59 +382,48 @@ _nbfc_restart() {
 }
 
 _nbfc_status() {
-  local END_OF_OPTIONS POSITIONALS POSITIONAL_NUM
-  local -a OPT_all OPT_service OPT_fan OPT_watch OPT_help OPT_version
-
-  _nbfc_parse_commandline
-
-  local COMP_WORDBREAKS=''
-
   __complete_option() {
-    local opt="$1" cur="$2" mode="$3"
+    local opt="$1" cur="$2" ret=0
+    _CC_CUR_PREFIX_OPTION="$1"
 
     case "$opt" in
-      --fan|-f)
-        _nbfc_exec 'nbfc complete-fans'
-        return 0;;
-      --watch|-w)
-        return 0;;
+      -f|--fan)
+        _nbfc__exec 'nbfc complete-fans';;
+      -w|--watch);;
+      *) ret=1;;
     esac
 
-    return 1
+    return $ret
   }
 
   case "$prev" in
-    --*)
-      __complete_option "$prev" "$cur" WITHOUT_OPTIONALS && return 0;;
-    -*)
-      case "$prev" in -*([ash])[fw])
-        __complete_option "-${prev: -1}" "$cur" WITHOUT_OPTIONALS && return 0
-      esac;;
+    --*) __complete_option "$prev" "$cur" && return 0;;
+    -*([asjh])[fw])
+         __complete_option "-${prev: -1}" "$cur" && return 0;;
   esac
 
   case "$cur" in
     --*=*)
-      __complete_option "${cur%%=*}" "${cur#*=}" WITH_OPTIONALS && return 0;;
-    -*=*);;
+      __complete_option "${cur%%=*}" "${cur#*=}" && return 0;;
     --*);;
-    -*)
-        local i
-        for ((i=2; i <= ${#cur}; ++i)); do
-          local pre="${cur:0:$i}" value="${cur:$i}"
-          __complete_option "-${pre: -1}" "$value" WITH_OPTIONALS && {
-            _nbfc_prefix_compreply "$pre"
-            return 0
-          }
-        done;;
+    -*([asjh])[fw]*)
+      local i
+      for ((i=2; i <= ${#cur}; ++i)); do
+        local pre="${cur:0:$i}" value="${cur:$i}"
+        __complete_option "-${pre: -1}" "$value" && {
+          _nbfc__prefix_compreply "$pre"
+          return 0
+        }
+      done;;
   esac
 
   if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
-    local -a opts=()
-    (( ! ${#OPT_service} && ! ${#OPT_fan} && ! ${#OPT_all} )) && opts+=(-a --all)
-    (( ! ${#OPT_all} && ! ${#OPT_fan} && ! ${#OPT_service} )) && opts+=(-s --service)
-    (( ! ${#OPT_all} && ! ${#OPT_service} && ! ${#OPT_fan} )) && opts+=(-f --fan=)
-    (( ! ${#OPT_watch} )) && opts+=(-w --watch=)
-    COMPREPLY=($(compgen -W "${opts[*]}" -- "$cur"))
+    local -a opts
+    (( ! ${#OPT_all[@]} && ! ${#OPT_fan[@]} && ! ${#OPT_service[@]} )) && opts+=(-a --all -s --service)
+    (( ! ${#OPT_all[@]} && ! ${#OPT_service[@]} )) && opts+=(-f --fan=)
+    (( ! ${#OPT_watch[@]} )) && opts+=(-w --watch=)
+    (( ! ${#OPT_json[@]} )) && opts+=(-j --json)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
     [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
     return 1
   fi
@@ -502,22 +432,31 @@ _nbfc_status() {
 }
 
 _nbfc_config() {
-  local END_OF_OPTIONS POSITIONALS POSITIONAL_NUM
-  local -a OPT_list OPT_set OPT_apply OPT_recommend OPT_help OPT_version
-
-  _nbfc_parse_commandline
-
-  local COMP_WORDBREAKS=''
-
   __complete_option() {
-    local opt="$1" cur="$2" mode="$3"
+    local opt="$1" cur="$2"
+    _CC_CUR_PREFIX_OPTION="$1"
+
+    case "$opt" in -t|--threshold)
+      if (( ${#OPT_recommend[@]} )); then
+        return 0
+      fi;;
+    esac
 
     case "$opt" in
-      --set|-s|--apply|-a)
-        builtin pushd @DATADIR@/nbfc/configs &>/dev/null && {
+      -s|--set)
+        builtin pushd /@DATADIR@/nbfc/configs &>/dev/null && {
           _filedir
-          builtin popd &>/dev/null
+          builtin popd >/dev/null
         }
+        local COMPREPLY_OLD=("${COMPREPLY[@]}")
+        builtin pushd /var/lib/nbfc/configs &>/dev/null && {
+          _filedir
+          builtin popd >/dev/null
+        }
+        COMPREPLY=("${COMPREPLY_OLD[@]}" "${COMPREPLY[@]}")
+        local COMPREPLY_OLD=("${COMPREPLY[@]}")
+        _filedir
+        COMPREPLY=("${COMPREPLY_OLD[@]}" "${COMPREPLY[@]}")
         return 0;;
     esac
 
@@ -525,37 +464,31 @@ _nbfc_config() {
   }
 
   case "$prev" in
-    --*)
-      __complete_option "$prev" "$cur" WITHOUT_OPTIONALS && return 0;;
-    -*)
-      case "$prev" in -*([lrh])[sa])
-        __complete_option "-${prev: -1}" "$cur" WITHOUT_OPTIONALS && return 0
-      esac;;
+    --*) __complete_option "$prev" "$cur" && return 0;;
+    -*([lrh])[st])
+         __complete_option "-${prev: -1}" "$cur" && return 0;;
   esac
 
   case "$cur" in
     --*=*)
-      __complete_option "${cur%%=*}" "${cur#*=}" WITH_OPTIONALS && return 0;;
-    -*=*);;
+      __complete_option "${cur%%=*}" "${cur#*=}" && return 0;;
     --*);;
-    -*)
-        local i
-        for ((i=2; i <= ${#cur}; ++i)); do
-          local pre="${cur:0:$i}" value="${cur:$i}"
-          __complete_option "-${pre: -1}" "$value" WITH_OPTIONALS && {
-            _nbfc_prefix_compreply "$pre"
-            return 0
-          }
-        done;;
+    -*([lrh])[st]*)
+      local i
+      for ((i=2; i <= ${#cur}; ++i)); do
+        local pre="${cur:0:$i}" value="${cur:$i}"
+        __complete_option "-${pre: -1}" "$value" && {
+          _nbfc__prefix_compreply "$pre"
+          return 0
+        }
+      done;;
   esac
 
   if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
-    local -a opts=()
-    (( ! ${#OPT_set} && ! ${#OPT_apply} && ! ${#OPT_recommend} && ! ${#OPT_list} )) && opts+=(-l --list)
-    (( ! ${#OPT_list} && ! ${#OPT_apply} && ! ${#OPT_recommend} && ! ${#OPT_set} )) && opts+=(-s --set=)
-    (( ! ${#OPT_list} && ! ${#OPT_set} && ! ${#OPT_recommend} && ! ${#OPT_apply} )) && opts+=(-a --apply=)
-    (( ! ${#OPT_list} && ! ${#OPT_set} && ! ${#OPT_apply} && ! ${#OPT_recommend} )) && opts+=(-r --recommend)
-    COMPREPLY=($(compgen -W "${opts[*]}" -- "$cur"))
+    local -a opts
+    (( ! ${#OPT_list[@]} && ! ${#OPT_recommend[@]} && ! ${#OPT_set[@]} )) && opts+=(-l --list -s --set= -r --recommend)
+    (( ! ${#OPT_threshold[@]} )) && (( ${#OPT_recommend[@]} )) && opts+=(-t --threshold=)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
     [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
     return 1
   fi
@@ -564,58 +497,46 @@ _nbfc_config() {
 }
 
 _nbfc_set() {
-  local END_OF_OPTIONS POSITIONALS POSITIONAL_NUM
-  local -a OPT_auto OPT_speed OPT_fan OPT_help OPT_version
-
-  _nbfc_parse_commandline
-
-  local COMP_WORDBREAKS=''
-
   __complete_option() {
-    local opt="$1" cur="$2" mode="$3"
+    local opt="$1" cur="$2" ret=0
+    _CC_CUR_PREFIX_OPTION="$1"
 
     case "$opt" in
-      --speed|-s)
-        return 0;;
-      --fan|-f)
-        _nbfc_exec 'nbfc complete-fans'
-        return 0;;
+      -s|--speed);;
+      -f|--fan)
+        _nbfc__exec 'nbfc complete-fans';;
+      *) ret=1;;
     esac
 
-    return 1
+    return $ret
   }
 
   case "$prev" in
-    --*)
-      __complete_option "$prev" "$cur" WITHOUT_OPTIONALS && return 0;;
-    -*)
-      case "$prev" in -*([ah])[sf])
-        __complete_option "-${prev: -1}" "$cur" WITHOUT_OPTIONALS && return 0
-      esac;;
+    --*) __complete_option "$prev" "$cur" && return 0;;
+    -*([ah])[sf])
+         __complete_option "-${prev: -1}" "$cur" && return 0;;
   esac
 
   case "$cur" in
     --*=*)
-      __complete_option "${cur%%=*}" "${cur#*=}" WITH_OPTIONALS && return 0;;
-    -*=*);;
+      __complete_option "${cur%%=*}" "${cur#*=}" && return 0;;
     --*);;
-    -*)
-        local i
-        for ((i=2; i <= ${#cur}; ++i)); do
-          local pre="${cur:0:$i}" value="${cur:$i}"
-          __complete_option "-${pre: -1}" "$value" WITH_OPTIONALS && {
-            _nbfc_prefix_compreply "$pre"
-            return 0
-          }
-        done;;
+    -*([ah])[sf]*)
+      local i
+      for ((i=2; i <= ${#cur}; ++i)); do
+        local pre="${cur:0:$i}" value="${cur:$i}"
+        __complete_option "-${pre: -1}" "$value" && {
+          _nbfc__prefix_compreply "$pre"
+          return 0
+        }
+      done;;
   esac
 
   if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
-    local -a opts=()
-    (( ! ${#OPT_speed} && ! ${#OPT_auto} )) && opts+=(-a --auto)
-    (( ! ${#OPT_auto} && ! ${#OPT_speed} )) && opts+=(-s --speed=)
-    (( ! ${#OPT_fan} )) && opts+=(-f --fan=)
-    COMPREPLY=($(compgen -W "${opts[*]}" -- "$cur"))
+    local -a opts
+    (( ! ${#OPT_auto[@]} && ! ${#OPT_speed[@]} )) && opts+=(-a --auto -s --speed=)
+    (( ! ${#OPT_fan[@]} )) && opts+=(-f --fan=)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
     [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
     return 1
   fi
@@ -624,22 +545,15 @@ _nbfc_set() {
 }
 
 _nbfc_sensors() {
-  local END_OF_OPTIONS POSITIONALS POSITIONAL_NUM
-  local -a OPT_help OPT_version
-
-  _nbfc_parse_commandline
-
-  local COMP_WORDBREAKS=''
-
-  if (( 1 < POSITIONAL_NUM )); then
+  if (( 1 < ${#POSITIONALS[@]} )); then
     case "${POSITIONALS[1]}" in
-      list) _nbfc_sensors_list && return 0 || return 1;;
-      show) _nbfc_sensors_show && return 0 || return 1;;
-      set) _nbfc_sensors_set && return 0 || return 1;;
+      list);;
+      show);;
+      set) _nbfc_sensors_set && return 0;;
     esac
   fi
 
-  test "$POSITIONAL_NUM" -eq 2 && {
+  (( ${#POSITIONALS[@]} == 2 )) && {
     COMPREPLY=($(compgen -W 'list show set' -- "$cur"))
     return 0;
   }
@@ -647,72 +561,52 @@ _nbfc_sensors() {
   return 1
 }
 
-_nbfc_sensors_list() {
-  return 0
-}
-
-_nbfc_sensors_show() {
-  return 0
-}
-
 _nbfc_sensors_set() {
-  local END_OF_OPTIONS POSITIONALS POSITIONAL_NUM
-  local -a OPT_fan OPT_algorithm OPT_sensor OPT_force OPT_help OPT_version
-
-  _nbfc_parse_commandline
-
-  local COMP_WORDBREAKS=''
-
   __complete_option() {
-    local opt="$1" cur="$2" mode="$3"
+    local opt="$1" cur="$2" ret=0
+    _CC_CUR_PREFIX_OPTION="$1"
 
     case "$opt" in
-      --fan|-f)
-        _nbfc_exec 'nbfc complete-fans'
-        return 0;;
-      --algorithm|-a)
-        COMPREPLY=($(compgen -W 'Average Min Max' -- "$cur"))
-        return 0;;
-      --sensor|-s)
-        _nbfc_exec 'nbfc complete-sensors'
-        return 0;;
+      -f|--fan)
+        _nbfc__exec 'nbfc complete-fans';;
+      -a|--algorithm)
+        COMPREPLY=($(compgen -W 'Average Min Max' -- "$cur"));;
+      -s|--sensor)
+        _nbfc__exec 'nbfc complete-sensors';;
+      *) ret=1;;
     esac
 
-    return 1
+    return $ret
   }
 
   case "$prev" in
-    --*)
-      __complete_option "$prev" "$cur" WITHOUT_OPTIONALS && return 0;;
-    -*)
-      case "$prev" in -*([h])[fas])
-        __complete_option "-${prev: -1}" "$cur" WITHOUT_OPTIONALS && return 0
-      esac;;
+    --*) __complete_option "$prev" "$cur" && return 0;;
+    -*([h])[fas])
+         __complete_option "-${prev: -1}" "$cur" && return 0;;
   esac
 
   case "$cur" in
     --*=*)
-      __complete_option "${cur%%=*}" "${cur#*=}" WITH_OPTIONALS && return 0;;
-    -*=*);;
+      __complete_option "${cur%%=*}" "${cur#*=}" && return 0;;
     --*);;
-    -*)
-        local i
-        for ((i=2; i <= ${#cur}; ++i)); do
-          local pre="${cur:0:$i}" value="${cur:$i}"
-          __complete_option "-${pre: -1}" "$value" WITH_OPTIONALS && {
-            _nbfc_prefix_compreply "$pre"
-            return 0
-          }
-        done;;
+    -*([h])[fas]*)
+      local i
+      for ((i=2; i <= ${#cur}; ++i)); do
+        local pre="${cur:0:$i}" value="${cur:$i}"
+        __complete_option "-${pre: -1}" "$value" && {
+          _nbfc__prefix_compreply "$pre"
+          return 0
+        }
+      done;;
   esac
 
   if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
-    local -a opts=()
-    (( ! ${#OPT_fan} )) && opts+=(-f --fan=)
-    (( ! ${#OPT_algorithm} )) && opts+=(-a --algorithm=)
+    local -a opts
+    (( ! ${#OPT_fan[@]} )) && opts+=(-f --fan=)
+    (( ! ${#OPT_algorithm[@]} )) && opts+=(-a --algorithm=)
     opts+=(-s --sensor=)
-    (( ! ${#OPT_force} )) && opts+=(--force)
-    COMPREPLY=($(compgen -W "${opts[*]}" -- "$cur"))
+    (( ! ${#OPT_force[@]} )) && opts+=(--force)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
     [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
     return 1
   fi
@@ -721,54 +615,44 @@ _nbfc_sensors_set() {
 }
 
 _nbfc_update() {
-  local END_OF_OPTIONS POSITIONALS POSITIONAL_NUM
-  local -a OPT_parallel OPT_quiet OPT_help OPT_version
-
-  _nbfc_parse_commandline
-
-  local COMP_WORDBREAKS=''
-
   __complete_option() {
-    local opt="$1" cur="$2" mode="$3"
+    local opt="$1" cur="$2" ret=0
+    _CC_CUR_PREFIX_OPTION="$1"
 
     case "$opt" in
-      --parallel|-p)
-        return 0;;
+      -p|--parallel);;
+      *) ret=1;;
     esac
 
-    return 1
+    return $ret
   }
 
   case "$prev" in
-    --*)
-      __complete_option "$prev" "$cur" WITHOUT_OPTIONALS && return 0;;
-    -*)
-      case "$prev" in -*([qh])[p])
-        __complete_option "-${prev: -1}" "$cur" WITHOUT_OPTIONALS && return 0
-      esac;;
+    --*) __complete_option "$prev" "$cur" && return 0;;
+    -*([qh])[p])
+         __complete_option "-${prev: -1}" "$cur" && return 0;;
   esac
 
   case "$cur" in
     --*=*)
-      __complete_option "${cur%%=*}" "${cur#*=}" WITH_OPTIONALS && return 0;;
-    -*=*);;
+      __complete_option "${cur%%=*}" "${cur#*=}" && return 0;;
     --*);;
-    -*)
-        local i
-        for ((i=2; i <= ${#cur}; ++i)); do
-          local pre="${cur:0:$i}" value="${cur:$i}"
-          __complete_option "-${pre: -1}" "$value" WITH_OPTIONALS && {
-            _nbfc_prefix_compreply "$pre"
-            return 0
-          }
-        done;;
+    -*([qh])[p]*)
+      local i
+      for ((i=2; i <= ${#cur}; ++i)); do
+        local pre="${cur:0:$i}" value="${cur:$i}"
+        __complete_option "-${pre: -1}" "$value" && {
+          _nbfc__prefix_compreply "$pre"
+          return 0
+        }
+      done;;
   esac
 
   if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
-    local -a opts=()
-    (( ! ${#OPT_parallel} )) && opts+=(-p --parallel=)
-    (( ! ${#OPT_quiet} )) && opts+=(-q --quiet)
-    COMPREPLY=($(compgen -W "${opts[*]}" -- "$cur"))
+    local -a opts
+    (( ! ${#OPT_parallel[@]} )) && opts+=(-p --parallel=)
+    (( ! ${#OPT_quiet[@]} )) && opts+=(-q --quiet)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
     [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
     return 1
   fi
@@ -776,26 +660,486 @@ _nbfc_update() {
   return 1
 }
 
-_nbfc_wait_for_hwmon() {
-  return 0
+_nbfc_rate_config() {
+  __complete_option() {
+    local opt="$1" cur="$2" ret=0
+    _CC_CUR_PREFIX_OPTION="$1"
+
+    case "$opt" in
+      -@(-@(dsdt|input|rules)|d|i|r))
+        _filedir;;
+      -D|--dsdt-dir)
+        _filedir -d;;
+      -m|--min-score);;
+      -f|--fan-count)
+        COMPREPLY=($(compgen -W '{0..255}' -- "$cur"));;
+      *) ret=1;;
+    esac
+
+    return $ret
+  }
+
+  case "$prev" in
+    --*) __complete_option "$prev" "$cur" && return 0;;
+    -*([Hajnubqh])[dDmirf])
+         __complete_option "-${prev: -1}" "$cur" && return 0;;
+  esac
+
+  case "$cur" in
+    --*=*)
+      __complete_option "${cur%%=*}" "${cur#*=}" && return 0;;
+    --*);;
+    -*([Hajnubqh])[dDmirf]*)
+      local i
+      for ((i=2; i <= ${#cur}; ++i)); do
+        local pre="${cur:0:$i}" value="${cur:$i}"
+        __complete_option "-${pre: -1}" "$value" && {
+          _nbfc__prefix_compreply "$pre"
+          return 0
+        }
+      done;;
+  esac
+
+  if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
+    local -a opts
+    (( ! ${#OPT_full_help[@]} )) && opts+=(-H --full-help)
+    (( ! ${#OPT_all[@]} )) && opts+=(-a --all)
+    (( ! ${#OPT_dsdt_dir[@]} )) && opts+=(-d --dsdt=)
+    (( ! ${#OPT_dsdt[@]} && ! ${#OPT_dsdt_dir[@]} )) && opts+=(-D --dsdt-dir=)
+    (( ! ${#OPT_min_score[@]} )) && opts+=(-m --min-score=)
+    (( ! ${#OPT_input[@]} )) && opts+=(-i --input=)
+    (( ! ${#OPT_json[@]} )) && opts+=(-j --json)
+    (( ! ${#OPT_print_rules[@]} )) && opts+=(--print-rules)
+    (( ! ${#OPT_rules[@]} )) && opts+=(-r --rules=)
+    (( ! ${#OPT_no_download[@]} )) && opts+=(-n --no-download)
+    (( ! ${#OPT_unverified[@]} )) && opts+=(-u --unverified)
+    (( ! ${#OPT_bad[@]} )) && opts+=(-b --bad)
+    opts+=(-q --quiet)
+    (( ! ${#OPT_fan_count[@]} )) && opts+=(-f --fan-count=)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
+    [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+    return 1
+  fi
+
+  (( ${#POSITIONALS[@]} == 2 )) && {
+    builtin pushd /@DATADIR@/nbfc/configs &>/dev/null && {
+      _filedir
+      builtin popd >/dev/null
+    }
+    local COMPREPLY_OLD=("${COMPREPLY[@]}")
+    builtin pushd /var/lib/nbfc/configs &>/dev/null && {
+      _filedir
+      builtin popd >/dev/null
+    }
+    COMPREPLY=("${COMPREPLY_OLD[@]}" "${COMPREPLY[@]}")
+    local COMPREPLY_OLD=("${COMPREPLY[@]}")
+    _filedir
+    COMPREPLY=("${COMPREPLY_OLD[@]}" "${COMPREPLY[@]}")
+    return 0;
+  }
+
+  return 1
 }
 
-_nbfc_get_model_name() {
-  return 0
+_nbfc_test_config() {
+  if (( 1 < ${#POSITIONALS[@]} )); then
+    case "${POSITIONALS[1]}" in
+      run) _nbfc_test_config_run && return 0;;
+      evaluate) _nbfc_test_config_evaluate && return 0;;
+    esac
+  fi
+
+  (( ${#POSITIONALS[@]} == 2 )) && {
+    COMPREPLY=($(compgen -W 'run evaluate' -- "$cur"))
+    return 0;
+  }
+
+  return 1
 }
 
-_nbfc_warranty() {
-  return 0
+_nbfc_test_config_run() {
+  __complete_option() {
+    local opt="$1" cur="$2" ret=0
+    _CC_CUR_PREFIX_OPTION="$1"
+
+    case "$opt" in
+      -i|--input|-o|--output)
+        _filedir;;
+      -g|--gpu|-c|--cpu)
+        COMPREPLY=($(compgen -W '{1..255}' -- "$cur"));;
+      -@(-@(break|interval|threshold)|I|b|t));;
+      *) ret=1;;
+    esac
+
+    return $ret
+  }
+
+  case "$prev" in
+    --*) __complete_option "$prev" "$cur" && return 0;;
+    -*([h])[iogcItb])
+         __complete_option "-${prev: -1}" "$cur" && return 0;;
+  esac
+
+  case "$cur" in
+    --*=*)
+      __complete_option "${cur%%=*}" "${cur#*=}" && return 0;;
+    --*);;
+    -*([h])[iogcItb]*)
+      local i
+      for ((i=2; i <= ${#cur}; ++i)); do
+        local pre="${cur:0:$i}" value="${cur:$i}"
+        __complete_option "-${pre: -1}" "$value" && {
+          _nbfc__prefix_compreply "$pre"
+          return 0
+        }
+      done;;
+  esac
+
+  if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
+    local -a opts
+    (( ! ${#OPT_input[@]} )) && opts+=(-i --input=)
+    (( ! ${#OPT_output[@]} )) && opts+=(-o --output=)
+    (( ! ${#OPT_gpu[@]} )) && opts+=(-g --gpu=)
+    (( ! ${#OPT_cpu[@]} )) && opts+=(-c --cpu=)
+    (( ! ${#OPT_interval[@]} )) && opts+=(-I --interval=)
+    (( ! ${#OPT_threshold[@]} )) && opts+=(-t --threshold=)
+    (( ! ${#OPT_break[@]} )) && opts+=(-b --break=)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
+    [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+    return 1
+  fi
+
+  return 1
 }
 
-_nbfc_donate() {
-  return 0
+_nbfc_test_config_evaluate() {
+  __complete_option() {
+    local opt="$1" cur="$2" ret=0
+    _CC_CUR_PREFIX_OPTION="$1"
+
+    case "$opt" in
+      -i|--input)
+        _filedir;;
+      *) ret=1;;
+    esac
+
+    return $ret
+  }
+
+  case "$prev" in
+    --*) __complete_option "$prev" "$cur" && return 0;;
+    -*([h])[i])
+         __complete_option "-${prev: -1}" "$cur" && return 0;;
+  esac
+
+  case "$cur" in
+    --*=*)
+      __complete_option "${cur%%=*}" "${cur#*=}" && return 0;;
+    --*);;
+    -*([h])[i]*)
+      local i
+      for ((i=2; i <= ${#cur}; ++i)); do
+        local pre="${cur:0:$i}" value="${cur:$i}"
+        __complete_option "-${pre: -1}" "$value" && {
+          _nbfc__prefix_compreply "$pre"
+          return 0
+        }
+      done;;
+  esac
+
+  if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
+    local -a opts
+    (( ! ${#OPT_input[@]} )) && opts+=(-i --input=)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
+    [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+    return 1
+  fi
+
+  return 1
 }
 
-_nbfc_help() {
-  return 0
+_nbfc_acpi_dump() {
+  if (( 1 < ${#POSITIONALS[@]} )); then
+    case "${POSITIONALS[1]}" in
+      registers) _nbfc_acpi_dump_registers && return 0;;
+      ec-registers) _nbfc_acpi_dump_ec_registers && return 0;;
+      map) _nbfc_acpi_dump_map && return 0;;
+      methods) _nbfc_acpi_dump_methods && return 0;;
+      dsl);;
+      env) _nbfc_acpi_dump_env && return 0;;
+    esac
+  fi
+
+  __complete_option() {
+    local opt="$1" cur="$2" ret=0
+    _CC_CUR_PREFIX_OPTION="$1"
+
+    case "$opt" in
+      -d|--dsdt)
+        _filedir;;
+      -D|--dsdt-dir)
+        _filedir -d;;
+      *) ret=1;;
+    esac
+
+    return $ret
+  }
+
+  case "$prev" in
+    --*) __complete_option "$prev" "$cur" && return 0;;
+    -*([h])[dD])
+         __complete_option "-${prev: -1}" "$cur" && return 0;;
+  esac
+
+  case "$cur" in
+    --*=*)
+      __complete_option "${cur%%=*}" "${cur#*=}" && return 0;;
+    --*);;
+    -*([h])[dD]*)
+      local i
+      for ((i=2; i <= ${#cur}; ++i)); do
+        local pre="${cur:0:$i}" value="${cur:$i}"
+        __complete_option "-${pre: -1}" "$value" && {
+          _nbfc__prefix_compreply "$pre"
+          return 0
+        }
+      done;;
+  esac
+
+  if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
+    local -a opts
+    (( ! ${#OPT_dsdt_dir[@]} )) && opts+=(-d --dsdt=)
+    (( ! ${#OPT_dsdt[@]} && ! ${#OPT_dsdt_dir[@]} )) && opts+=(-D --dsdt-dir=)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
+    [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+    return 1
+  fi
+
+  (( ${#POSITIONALS[@]} == 2 )) && {
+    COMPREPLY=($(compgen -W 'registers ec-registers map methods dsl env' -- "$cur"))
+    return 0;
+  }
+
+  return 1
 }
 
-complete -F _nbfc nbfc
+_nbfc_acpi_dump_registers() {
+  if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
+    local -a opts
+    (( ! ${#OPT_json[@]} )) && opts+=(-j --json)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
+    [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+    return 1
+  fi
+
+  return 1
+}
+
+_nbfc_acpi_dump_ec_registers() {
+  if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
+    local -a opts
+    (( ! ${#OPT_json[@]} )) && opts+=(-j --json)
+    (( ! ${#OPT_unverified[@]} )) && opts+=(-u --unverified)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
+    [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+    return 1
+  fi
+
+  return 1
+}
+
+_nbfc_acpi_dump_map() {
+  if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
+    local -a opts
+    (( ! ${#OPT_unverified[@]} )) && opts+=(-u --unverified)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
+    [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+    return 1
+  fi
+
+  return 1
+}
+
+_nbfc_acpi_dump_methods() {
+  if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
+    local -a opts
+    (( ! ${#OPT_json[@]} )) && opts+=(-j --json)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
+    [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+    return 1
+  fi
+
+  return 1
+}
+
+_nbfc_acpi_dump_env() {
+  __complete_option() {
+    local opt="$1" cur="$2" ret=0
+    _CC_CUR_PREFIX_OPTION="$1"
+
+    case "$opt" in
+      -p|--prefix);;
+      *) ret=1;;
+    esac
+
+    return $ret
+  }
+
+  case "$prev" in
+    --*) __complete_option "$prev" "$cur" && return 0;;
+    -*([uh])[pdD])
+         __complete_option "-${prev: -1}" "$cur" && return 0;;
+  esac
+
+  case "$cur" in
+    --*=*)
+      __complete_option "${cur%%=*}" "${cur#*=}" && return 0;;
+    --*);;
+    -*([uh])[pdD]*)
+      local i
+      for ((i=2; i <= ${#cur}; ++i)); do
+        local pre="${cur:0:$i}" value="${cur:$i}"
+        __complete_option "-${pre: -1}" "$value" && {
+          _nbfc__prefix_compreply "$pre"
+          return 0
+        }
+      done;;
+  esac
+
+  if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
+    local -a opts
+    (( ! ${#OPT_prefix[@]} )) && opts+=(-p --prefix=)
+    (( ! ${#OPT_unverified[@]} )) && opts+=(-u --unverified)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
+    [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+    return 1
+  fi
+
+  return 1
+}
+
+_nbfc_xml2json() {
+  (( ${#POSITIONALS[@]} == 2 )) && {
+    _filedir
+    return 0;
+  }
+
+  return 1
+}
+
+_nbfc_support() {
+  __complete_option() {
+    local opt="$1" cur="$2" ret=0
+    _CC_CUR_PREFIX_OPTION="$1"
+
+    case "$opt" in
+      --create-archive)
+        _filedir;;
+      *) ret=1;;
+    esac
+
+    return $ret
+  }
+
+  case "$prev" in
+    --*) __complete_option "$prev" "$cur" && return 0;;
+  esac
+
+  case "$cur" in
+    --*=*)
+      __complete_option "${cur%%=*}" "${cur#*=}" && return 0;;
+  esac
+
+  if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
+    local -a opts
+    (( ! ${#OPT_create_archive[@]} && ! ${#OPT_print_command[@]} && ! ${#OPT_upload_firmware[@]} )) && opts+=(--upload-firmware --print-command --create-archive=)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
+    [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+    return 1
+  fi
+
+  return 1
+}
+
+_nbfc_addon() {
+  if (( 1 < ${#POSITIONALS[@]} )); then
+    case "${POSITIONALS[1]}" in
+      list);;
+      install) _nbfc_addon_install && return 0;;
+    esac
+  fi
+
+  (( ${#POSITIONALS[@]} == 2 )) && {
+    COMPREPLY=($(compgen -W 'list install' -- "$cur"))
+    return 0;
+  }
+
+  return 1
+}
+
+_nbfc_addon_install() {
+  if (( ! END_OF_OPTIONS )) && [[ "$cur" = -* ]]; then
+    local -a opts
+    (( ! ${#OPT_build_from_source[@]} )) && opts+=(--build-from-source)
+    (( ! ${#OPT_yes[@]} )) && opts+=(-y --yes)
+    COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
+    [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+    return 1
+  fi
+
+  (( ${#POSITIONALS[@]} == 3 )) && {
+    _nbfc__exec 'nbfc addon list --complete'
+    return 0;
+  }
+
+  return 1
+}
+
+
+_nbfc__finalize() {
+  local _CC_CUR _CC_CUR_PREFIX_OPTION
+  local word word_dequoted breakpos=-1 in_quote=0 word_prefix='' value
+  local -a out=()
+
+  _nbfc "$@"
+  local rc=$?
+
+  word="$_CC_CUR"
+
+  if (( ${#_CC_CUR_PREFIX_OPTION} == 2 )); then
+    word="${word#-*${_CC_CUR_PREFIX_OPTION:1:1}}"
+  elif (( ${#_CC_CUR_PREFIX_OPTION} > 0 )); then
+    word="${word#"$_CC_CUR_PREFIX_OPTION"=}"
+  fi
+
+  _nbfc__dequote "$word" word_dequoted breakpos in_quote
+
+  if (( breakpos != -1 )); then
+    word_prefix="${word_dequoted:0:breakpos}"
+  fi
+
+  for value in "${COMPREPLY[@]}"; do
+    if (( breakpos != -1 )) && [[ "$value" == "$word_prefix"* ]]; then
+      value="${value:$breakpos}"
+    fi
+
+    if [[ "$value" == *[!A-Za-z0-9_:,/+-]* ]]; then
+      case "$in_quote" in
+        0) value="$(printf '%q' "$value")"
+           value="${value//'\,'/,}";;
+        1) value="$(_nbfc__sq_quote "$value")";;
+        2) value="$(_nbfc__dq_quote "$value")";;
+      esac
+    fi
+
+    out+=("$value")
+  done
+
+  COMPREPLY=("${out[@]}")
+  return $rc
+}
+
+
+complete -F _nbfc__finalize nbfc
 
 # vim: ft=sh ts=2 sts=2 sw=2 et

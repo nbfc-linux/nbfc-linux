@@ -1,5 +1,5 @@
 .nh
-.TH "NBFC-SERVICE.JSON" 5 "MAY 2025" "Notebook FanControl @VERSION@"
+.TH "NBFC-SERVICE.JSON" 5 "APRIL 2026" "Notebook FanControl @VERSION@"
 .SH NAME
 .PP
 nbfc_service.json \- Notebook FanControl service configuration
@@ -9,13 +9,15 @@ nbfc_service.json \- Notebook FanControl service configuration
 .BR NOTE :
 Comments can be added in any JSON object by using the
 .B Comment
+or the
+.B #
 field.
 .RE
 
 .SS ServiceConfig
 .PP
 Main configuration file of nbfc_service
-.RI ( @SYSCONFDIR@/nbfc.json )
+.RI ( @SYSCONFDIR@/nbfc/nbfc.json ).
 
 .PP
 .BR SelectedConfigId :
@@ -28,28 +30,65 @@ The selected config model. This equals the basename of a notebook model configur
 .BR EmbeddedControllerType :
 .I String
 .RS
+Selects the implementation used to access the embedded controller.
 .RS
 .IP \(bu 2
 .BR ec_sys :
-Use the ec_sys kernel module for writing to the embedded controller.
+Use the ec_sys kernel module.
 .IP \(bu 2
 .BR acpi_ec :
-Use the acpi_ec kernel module for writing to the embedded controller.
+Use the acpi_ec kernel module.
 .IP \(bu 2
 .BR dev_port :
-Write to the embedded controller using /dev/port.
+Access the embedded controller via /dev/port.
 .IP \(bu 2
 .BR dummy :
-Don't write to the embedded controller at all.
+Do not access the embedded controller at all.
 
 .RE
 If not given, the embedded controller type will be automatically selected.
 .RE
 
+.PP
+.BR FanTemperatureSources :
+.I Array of FanTemperatureSourceConfig
+.RS
+Used for configuring which sensors are attached to a fan.
+.RE
+
+.SS FanTemperatureSourceConfig
+.PP
+Configures which sensors are attached to a fan.
+.PP
+.BR FanIndex :
+.IR Integer " >= 0 && " Integer " <= 255"
+.RS
+Specify which fan should be configured.
+.RE
 
 .PP
+.BR TemperatureAlgorithmType :
+.I String
+.RS
+See
+.BR FanConfiguration \-> TemperatureAlgorithmType .
+.RE
+
+.PP
+.BR Sensors :
+.I Array of String
+.RS
+See
+.BR FanConfiguration \-> Sensors .
+.RE
+
+.SS ServiceState
+.PP
+State file of the service
+.RI ( /var/lib/nbfc/state.json ).
+.PP
 .BR TargetFanSpeeds :
-.I Array of Floats
+.I Array of Float
 .RS
 This holds the fixed speed of the fans. A value of
 .B \-1
@@ -73,10 +112,17 @@ The Author of the config file. Enter whatever you want.
 .RE
 
 .PP
+.BR Notice :
+.I String
+.RS
+A notice that will be printed when this configuration is set.
+.RE
+
+.PP
 .BR LegacyTemperatureThresholdsBehaviour :
 .I Boolean
 .RS
-This option was introduced for beeing backwards compatible with configuration files from the original NBFC project.
+This option was introduced for being backwards compatible with configuration files from the original NBFC project.
 The default is
 .BR false .
 Do not use this option for new configuration files.
@@ -94,7 +140,10 @@ Defines how often NBFC polls the EC for changes (in milliseconds).
 .I Integer
 .RS
 If the temperature exceeds this threshold, NBFC will ignore all Temperature threshold elements and set the fan to 100% speed until the temperature drops below
-.RB ( CriticalTemperature \- CriticalTemperatureOffset ).
+.RB ( CriticalTemperature " minus " CriticalTemperatureOffset ).
+
+Can be overwritten by
+.BR FanConfiguration "'s " CriticalTemperature .
 .RE
 
 .PP
@@ -102,7 +151,10 @@ If the temperature exceeds this threshold, NBFC will ignore all Temperature thre
 .IR Integer " > 0"
 .RS
 See
-.B CriticalTemperature
+.BR CriticalTemperature .
+
+Can be overwritten by
+.BR FanConfiguration "'s " CriticalTemperatureOffset .
 .RE
 
 .PP
@@ -112,11 +164,59 @@ See
 If
 .BR true ,
 NBFC will combine two 8 bit registers to one 16\-bit register when reading from or writing to the EC registers.
+
+.B DEPRECATED.
+Use
+.BR FanConfiguration "->" ReadWords " and " FanConfiguration "->" WriteWords " instead."
+.RE
+
+.PP
+.BR LuaLibraries :
+.I Array of String
+.RS
+Import additional Lua libraries.
+
+Example:
+.RS
+"LuaLibraries": ["math"]
+.RE
+
+Available libraries:
+.IP \(bu 2
+.BR base :
+Provides core global functions.
+.IP \(bu 2
+.BR math :
+Provides standard mathematical functions and constants.
+.IP \(bu 2
+.BR string :
+Provides functions for pattern matching and basic string manipulation.
+.IP \(bu 2
+.BR table :
+Provides utilities for creating and manipulating tables (arrays and dictionaries).
+.IP \(bu 2
+.BR io :
+Provides file input/output facilities and stream-based I/O operations.
+.IP \(bu 2
+.BR os :
+Provides operating system interface functions such as time, environment, and process control.
+.RE
+.IP \(bu 2
+.BR package :
+Allows dynamic loading of installed system Lua packages (adds "require" function).
+.RE
+
+.PP
+.BR FirmwareFingerprint :
+.I Array of String
+.RS
+See
+.BR "FIRMWARE FINGERPRINTING" .
 .RE
 
 .PP
 .BR FanConfigurations :
-.I Array of FanConfigurations
+.I Array of FanConfiguration
 .RS
 Array of at least one FanConfiguration
 .RE
@@ -130,13 +230,53 @@ Array of RegisterWriteConfiguration
 
 .SS FanConfiguration
 .PP
-Defines how NBFC controls a fan
+Defines how NBFC controls a fan.
 
 .PP
 .BR FanDisplayName :
 .I String
 .RS
-Fan display name
+Sets the fan display name.
+.RE
+
+.PP
+.BR CriticalTemperature :
+.I Integer
+.RS
+If the temperature exceeds this threshold, NBFC will ignore all Temperature threshold elements and set the fan to 100% speed until the temperature drops below
+.RB ( CriticalTemperature " minus " CriticalTemperatureOffset ).
+.RE
+
+.PP
+.BR CriticalTemperatureOffset :
+.IR Integer " > 0"
+.RS
+See
+.BR CriticalTemperature .
+.RE
+
+.PP
+.BR ReadWords :
+.I Boolean
+.RS
+If
+.BR true ,
+NBFC will combine two 8 bit registers to one 16\-bit register when reading from the EC.
+
+Overrides
+.BR ModelConfig "->" ReadWriteWords "."
+.RE
+
+.PP
+.BR WriteWords :
+.I Boolean
+.RS
+If
+.BR true ,
+NBFC will combine two 8 bit registers to one 16\-bit register when writing to the EC.
+
+Overrides
+.BR ModelConfig "->" ReadWriteWords "."
 .RE
 
 .PP
@@ -144,6 +284,43 @@ Fan display name
 .IR Integer " >= 0 && " Integer " <= 255"
 .RS
 The register from which NBFC reads the fan speed.
+
+This option is mutually exclusive to
+.BR ReadAcpiMethod " and " ReadLuaCode .
+Only one of them can be set at a time.
+.RE
+
+.PP
+.BR ReadAcpiMethod :
+.IR String
+.RS
+The ACPI method for reading the fan speed.
+
+Example:
+.RS
+"ReadAcpiMethod": "\\\\_SB.PCI0.LPCB.EC0.GFSD"
+.RE
+
+This option is mutually exclusive to
+.BR ReadRegister " and " ReadLuaCode .
+Only one of them can be set at a time.
+.RE
+
+.PP
+.BR ReadLuaCode :
+.IR String " or " "Array of String"
+.RS
+The Lua code to be executed for reading the fan speed.
+.RB See " LUA CODE" .
+
+Example:
+.RS
+"ReadLuaCode": "return acpi_call(\\"\\\\\\\\_SB.PCI0.LPCB.EC0.GFSD\\")"
+.RE
+
+This option is mutually exclusive to
+.BR ReadRegister " and " ReadAcpiMethod .
+Only one of them can be set at a time.
 .RE
 
 .PP
@@ -151,43 +328,48 @@ The register from which NBFC reads the fan speed.
 .IR Integer " >= 0 && " Integer " <= 255"
 .RS
 The register which NBFC uses to control the fan.
-.RE
-
-.PP
-.BR ReadAcpiCommand :
-.IR String
-.RS
-The ACPI method for reading the fan speed.
-
-Example:
-.RS
-"ReadAcpiCommand": "\\\\_SB.PCI0.LPCB.EC0.GFSD"
-.RE
 
 This option is mutually exclusive to
-.BR ReadRegister .
+.BR WriteAcpiMethod " and " WriteLuaCode .
 Only one of them can be set at a time.
 .RE
 
 .PP
-.BR WriteAcpiCommand :
+.BR WriteAcpiMethod :
 .IR String
 .RS
 The ACPI method for writing the fan speed. The command must contain a placeholder ($) which will be replaced by the fan speed.
 
 Example:
 .RS
-"WriteAcpiCommand": "\\\\_SB.PCI0.LPCB.EC0.SFSD $"
+"WriteAcpiMethod": "\\\\_SB.PCI0.LPCB.EC0.SFSD $"
 .RE
 
 This option is mutually exclusive to
-.BR WriteRegister .
+.BR WriteRegister " and " WriteLuaCode .
+Only one of them can be set at a time.
+.RE
+
+.PP
+.BR WriteLuaCode :
+.IR String " or " "Array of String"
+.RS
+The Lua code to execute for writing the fan speed.
+.RB See " LUA CODE" .
+
+Example:
+.RS
+"WriteLuaCode": "return acpi_call(\\"\\\\\\\\_SB.PCI0.LPCB.EC0.SFSD \\" .. get_value())"
+.RE
+
+This option is mutually exclusive to
+.BR WriteRegister " and " WriteAcpiMethod .
 Only one of them can be set at a time.
 .RE
 
 .PP
 .BR MinSpeedValue :
-.I Integer
+.IR Integer " >= 0 && " Integer " <= 65535"
 .RS
 The value which puts the fan to the lowest possible speed (usually this stops the fan). Must be an integer between 0 and 255 or 0 and 65535 if
 .B ReadWriteWords
@@ -196,19 +378,19 @@ is
 Note:
 .B MinSpeedValue
 does not necessarily have to be smaller than
-.B MaxSpeedValue.
+.BR MaxSpeedValue .
 .RE
 
 .PP
 .BR MaxSpeedValue :
-.I Integer
+.IR Integer " >= 0 && " Integer " <= 65535"
 .RS
 The value which puts the fan to the highest possible fan speed.
 .RE
 
 .PP
 .BR MinSpeedValueRead :
-.I Integer
+.IR Integer " >= 0 && " Integer " <= 65535"
 .RS
 The value which corresponds to the lowest possible fan speed. Will be ignored if
 .B IndependentReadMinMaxValues
@@ -218,7 +400,7 @@ is
 
 .PP
 .BR MaxSpeedValueRead :
-.I Integer
+.IR Integer " >= 0 && " Integer " <= 65535"
 .RS
 The value which corresponds to the highest possible fan speed. Will be ignored if
 .B IndependentReadMinMaxValues
@@ -231,6 +413,9 @@ is
 .I Boolean
 .RS
 Defines if independent minimum/maximum values should be applied for read operations.
+
+This enables
+.BR MinSpeedValueRead " and " MaxSpeedValueRead .
 .RE
 
 .PP
@@ -242,21 +427,37 @@ Defines if the EC should be reset before the service is shut down.
 
 .PP
 .BR FanSpeedResetValue :
-.I Integer
+.IR Integer " >= 0 && " Integer " <= 65535"
 .RS
 Defines the value which will be written to
 .B WriteRegister
 to reset the EC.
+
+This option is mutually exclusive to
+.BR ResetAcpiMethod " and " ResetLuaCode .
+Only one of them can be set at a time.
 .RE
 
 .PP
-.BR ResetAcpiCommand :
+.BR ResetAcpiMethod :
 .I String
 .RS
 The ACPI method to call upon fan reset.
 
 This option is mutually exclusive to
-.BR FanSpeedResetValue .
+.BR FanSpeedResetValue " and " ResetLuaCode .
+Only one of them can be set at a time.
+.RE
+
+.PP
+.BR ResetLuaCode :
+.IR String " or " "Array of String"
+.RS
+The Lua code to be executed upon fan reset.
+.RB See " LUA CODE" .
+
+This option is mutually exclusive to
+.BR FanSpeedResetValue " and " ResetAcpiMethod .
 Only one of them can be set at a time.
 .RE
 
@@ -270,19 +471,11 @@ Available groups:
 .IP \(bu 2
 .BR @CPU :
 Uses all sensors named
-.BR  coretemp ,
-.BR  k10temp
-or
-.BR  zenpower
+.BR coretemp ", " k10temp " or " zenpower
 .IP \(bu 2
 .BR @GPU :
 Uses all sensors named
-.BR  amdgpu ,
-.BR  nvidia ,
-.BR  nvidia-ml ,
-.BR  nouveau
-or
-.BR  radeon
+.BR amdgpu ", " nvidia ", " nvidia-ml ", " nouveau " or " radeon
 .RE
 
 .PP
@@ -303,15 +496,21 @@ Selects the highest temperature among all specified sensors
 
 .PP
 .BR TemperatureThresholds :
-.I Array of TemperatureThresholds
+.I Array of TemperatureThreshold
+.RS
+Defines how fast the fan runs at different temperatures.
+.RE
 
 .PP
 .BR FanSpeedPercentageOverrides :
 .I Array of FanSpeedPercentageOverride
+.RS
+Overrides the default algorithm to calculate fan speeds.
+.RE
 
 .SS RegisterWriteConfiguration
 .PP
-Allows to write to any EC register
+Allows to write to any EC register.
 
 .PP
 .BR WriteMode :
@@ -331,9 +530,11 @@ performs a binary OR operation (register = register | value)
 .IP \(bu 2
 .BR Call :
 calls the ACPI method stored in
-.B AcpiCommand
-or
-.B ResetAcpiCommand
+.BR AcpiMethod " or " ResetAcpiMethod
+.IP \(bu 2
+.BR Lua :
+executes the Lua code stored in
+.BR LuaCode " or " ResetLuaCode
 .RE
 
 .PP
@@ -344,10 +545,16 @@ Defines when the value should be written:
 
 .IP \(bu 2
 .BR OnInitialization :
-writes the value once upon initialization (everytimee the fan control service is enabled or a config is applied)
+writes the value once upon initialization (every time the fan control service starts).
 .IP \(bu 2
 .BR OnWriteFanSpeed :
-writes the value everytimee the fan speed is set.
+writes the value every time the fan speed is set.
+.IP \(bu 2
+.BR OnSuspend :
+writes the value every time the system suspends.
+.IP \(bu 2
+.BR OnResume :
+writes the value every time the system resumes from suspend.
 .RE
 
 .PP
@@ -359,19 +566,35 @@ The register which will be manipulated.
 
 .PP
 .BR Value :
-.I Integer
+.IR Integer " >= 0 && " Integer " <= 255"
 .RS
 The value which will be written.
+
+This option is mutually exclusive to
+.BR AcpiMethod " and " LuaCode .
+Only one of them can be set at a time.
 .RE
 
 .PP
-.BR AcpiCommand :
+.BR AcpiMethod :
 .I String
 .RS
 The ACPI method to call.
 
 This option is mutually exclusive to
-.BR Value .
+.BR Value " and " LuaCode .
+Only one of them can be set at a time.
+.RE
+
+.PP
+.BR LuaCode :
+.IR String " or " "Array of String"
+.RS
+The Lua code to be executed.
+.RB See " LUA CODE" .
+
+This option is mutually exclusive to
+.BR Value " and " AcpiMethod .
 Only one of them can be set at a time.
 .RE
 
@@ -384,19 +607,35 @@ Defines if the register should be reset before the service is shut down.
 
 .PP
 .BR ResetValue :
-.I Integer
+.IR Integer " >= 0 && " Integer " <= 255"
 .RS
 The value which will be written upon reset.
+
+This option is mutually exclusive to
+.BR ResetAcpiMethod " and " ResetLuaCode .
+Only one of them can be set at a time.
 .RE
 
 .PP
-.BR ResetAcpiCommand :
+.BR ResetAcpiMethod :
 .I String
 .RS
 The ACPI method to call upon reset.
 
 This option is mutually exclusive to
-.BR ResetValue .
+.BR ResetValue " and " ResetLuaCode .
+Only one of them can be set at a time.
+.RE
+
+.PP
+.BR ResetLuaCode :
+.IR String " or " "Array of String"
+.RS
+The Lua code to be executed upon reset.
+.RB See " LUA CODE" .
+
+This option is mutually exclusive to
+.BR ResetValue " and " ResetAcpiMethod .
 Only one of them can be set at a time.
 .RE
 
@@ -431,7 +670,7 @@ The fan speed in percent.
 
 .PP
 .BR FanSpeedValue :
-.I Integer
+.IR Integer " >= 0 && " Integer " <= 65535"
 .RS
 The fan speed value which will be written to
 .BR WriteRegister .
@@ -471,7 +710,7 @@ Defines how fast the fan runs at different temperatures.
 .I Integer
 .RS
 NBFC will select the next upper threshold as soon as the temperature exceeds
-.IR UpThreshold "(in celsius)."
+.IR UpThreshold " (in celsius)."
 .RE
 
 .PP
@@ -479,7 +718,7 @@ NBFC will select the next upper threshold as soon as the temperature exceeds
 .I Integer
 .RS
 NBFC will select the next lower threshold as soon as the temperature falls below the
-.IR DownThreshold "(in celsius)."
+.IR DownThreshold " (in celsius)."
 .RE
 
 .PP
@@ -489,10 +728,248 @@ NBFC will select the next lower threshold as soon as the temperature falls below
 The fan speed in percent.
 .RE
 
+.SH LUA CODE
+.PP
+NBFC-Linux allows executing
+.B Lua
+code to implement more complex read or write operations.
+
+Lua code can be specified as either
+.RI "a " String " or an " "Array of String" .
+
+.SS Return Values
+Every Lua code must return exactly two values:
+.BR Error ", " Result.
+
+.B Error
+is either
+.B nil
+(on success) or a
+.B string
+describing the error (on failure).
+
+.B Result
+is an
+.B integer
+and is used for read operations. For write operations this value is ignored (returning
+.B 0
+is recommended).
+
+.SS Available Lua Functions
+The following functions are exposed to Lua:
+
+.BR acpi_call ( method ):
+.RS
+Executes an ACPI method. Returns
+.BR error ", " value " (integer)."
+.RE
+
+.BR acpi_call_raw ( method ):
+.RS
+Executes an ACPI method and returns the raw result as a string. Returns
+.BR error ", " value " (string)."
+.RE
+
+.BR acpi_get_int ( acpi_result ", " path ):
+.RS
+Extracts the integer located at
+.B path
+from an ACPI result. Returns
+.BR error ", " value " (integer)."
+
+Example:
+.RS
+result = "{[0x0, 0x0], [0xFF, 0x0]}"
+.br
+e, v = acpi_get_int(result, "1 0")
+.br
+-- v is 0xFF
+.RE
+.RE
+
+.BR sensors_get_temperature ( sensor ", " algorithm ):
+.RS
+Returns the temperature of the named sensor in degrees Celsius.
+.I sensor
+may be a sensor name (for example
+.BR nvidia-ml ),
+a group such as
+.BR @CPU " or " @GPU ,
+or a hwmon source name. The optional
+.I algorithm
+is one of
+.BR Average ", " Min " or " Max
+(default:
+.BR Average ).
+Returns
+.BR error ", " value " (integer)."
+.RE
+
+.BR ec_read ( register ):
+.RS
+Reads a byte from the embedded controller. Returns
+.BR error ", " value .
+.RE
+
+.BR ec_read_word ( register ):
+.RS
+Reads two bytes and combines them into a single value. Returns
+.BR error ", " value .
+.RE
+
+.BR ec_write ( register ", " value ):
+.RS
+Writes a byte to the embedded controller. Returns
+.BR error ", " 0 .
+.RE
+
+.BR ec_write_word ( register ", " value ):
+.RS
+Writes a 16-bit value to a two-byte register. Returns
+.BR error ", " 0 .
+.RE
+
+.SS Lua Libraries
+To keep memory usage as low as possible, no Lua libraries are loaded by default.
+They must be explicitly loaded when needed. See
+.BR ModelConfig \-> LuaLibraries
+for details.
+
+.SS Coding Conventions
+If possible, use the variables
+.BR e " (error) and " v " (value)"
+for capturing the result of NBFC functions.
+
+.SS Testing Configuration
+If a configuration uses Lua code, ensure that it works correctly with
+.BR "nbfc rate-config" .
+During rating,
+.B nbfc rate-config
+replaces all NBFC-specific Lua functions with dummy implementations that always return
+.BR nil ", " 1 .
+
+.SH FIRMWARE FINGERPRINTING
+.PP
+Firmware fingerprinting can be used to ensure that a configuration file matches
+a specific notebook firmware.
+
+This is especially important for configurations that invoke WMI methods.
+Many notebook vendors reuse the same WMI method names across different notebook
+models while changing the internal implementation and method arguments.
+As a result, matching method names alone is often insufficient to determine
+whether a configuration is compatible with a specific firmware.
+
+Fingerprinting allows AML methods to be analyzed for specific code patterns.
+
+.SS
+Fingerprint Syntax
+
+Fingerprints are written using AML syntax.
+A fingerprint always begins with a method definition, followed by AML code that
+is searched for within the method body.
+
+In addition to regular AML syntax, two wildcard operators are supported:
+
+.B ..
+.RS
+Matches any code within the current block scope, but only at the current scope level.
+.RE
+
+.B ...
+.RS
+Matches any code within the current block scope, including code contained in nested scopes.
+.RE
+
+Example:
+.RS
+
+Given the following method:
+
+.RS
+.nf
+Method (\eFOO, 2, Serialized) {
+    SMTH()
+
+    Switch (Arg0) {
+        Case (0xDEAD) {
+            If (Arg1 == 0xBEEF) {
+                FMTH()
+                Return (One)
+            }
+        }
+    }
+}
+.fi
+.RE
+
+The following patterns would
+.BR match :
+.RS
+.IP \(bu 2
+Method(\\FOO)
+.IP \(bu 2
+Method(\\FOO) { ... 0xDEAD
+.IP \(bu 2
+Method(\\FOO) { ... 0xBEEF
+.IP \(bu 2
+Method(\\FOO) { ... Switch (Arg0) { .. Case (0xDEAD)
+.IP \(bu 2
+Method(\\FOO) { ... Switch (Arg0) { .. Case (0xDEAD) { ... If (Arg1 == 0xBEEF)
+.IP \(bu 2
+Method(\\FOO) { ... Switch (Arg0) { .. Case (0xDEAD) { ... If (Arg1 == 0xBEEF) { ... FMTH()
+.IP \(bu 2
+Method(\\FOO) { ... Switch (Arg0) { .. Case (0xDEAD) { ... FMTH()
+.RE
+
+The following patterns would
+.BR "not match" :
+.RS
+.IP \(bu 2
+Method(\\FOO) { .. 0xDEAD
+.IP \(bu 2
+Method(\\FOO) { Switch (Arg0)
+.RE
+.RE
+
+.SS Matching Rules
+.RS
+.IP \(bu 2
+Whitespace is ignored
+.IP \(bu 2
+Comments are ignored
+.IP \(bu 2
+Only the basename of the identifiers are matched
+.IP \(bu 2
+Only scope hierarchy and ordering are considered
+.IP \(bu 2
+Intermediate code between matched blocks is ignored
+.RE
+
+.SS Recommendations
+When writing fingerprints:
+.RS
+.IP \(bu 2
+Match magic numbers used by WMI method calls whenever possible
+.IP \(bu 2
+Do not use fully qualified identifiers
+.RB "(use " "FOO" " instead of " "\\_SB.DEV0.FOO" ")"
+.IP \(bu 2
+Avoid unnecessary parentheses, as they are ignored during matching
+.RB "(use " "If (FOO == 0x0)" " instead of " "If ((Foo == 0x0))" ")"
+.IP \(bu 2
+The
+.B ..
+operator should only be used when matching a direct child block is required.
+A common example is matching
+.B Case()
+blocks within a
+.B Switch()
+statement, where only direct descendants should be considered.
+.RE
+
 .SH FILES
 .PP
-.PP
-.I @SYSCONFDIR@/nbfc.json
+.I @SYSCONFDIR@/nbfc/nbfc.json
 .RS
 The main configuration file for nbfc_service.
 .RE

@@ -1,9 +1,8 @@
-#ifndef CONFIG_FILES_H_
-#define CONFIG_FILES_H_
+#ifndef NBFC_CONFIG_FILES_H_
+#define NBFC_CONFIG_FILES_H_
 
+#include "../error.h"
 #include "../macros.h"
-
-#define RecommendedConfigMatchThreshold 0.7f
 
 struct ConfigFile {
   char* config_name;
@@ -12,14 +11,17 @@ struct ConfigFile {
 typedef struct ConfigFile ConfigFile;
 declare_array_of(ConfigFile);
 
-array_of(ConfigFile) List_All_Configs();
-array_of(ConfigFile) List_Recommended_Configs();
+array_of(ConfigFile) List_All_Configs(void);
+array_of(ConfigFile) List_Recommended_Configs(const char*);
+
+Error ConfigFiles_FromFile(array_of(ConfigFile)*, const char*);
 
 char* Get_Supported_Config(array_of(ConfigFile)*, const char*);
-bool  Contains_Config(array_of(ConfigFile)*, const char*);
+ConfigFile* ConfigFiles_Find(array_of(ConfigFile)*, const char*);
+ConfigFile* ConfigFiles_FindLoose(array_of(ConfigFile)*, const char*);
 void  ConfigFiles_Free(array_of(ConfigFile)*);
 
-int compare_config_by_name(const void*, const void*);
-int compare_config_by_diff(const void*, const void*);
+int ConfigFile_CompareByName(const void*, const void*);
+int ConfigFile_CompareByDiff(const void*, const void*);
 
 #endif

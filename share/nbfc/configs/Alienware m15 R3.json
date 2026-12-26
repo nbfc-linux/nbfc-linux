@@ -6,8 +6,8 @@
 	"CriticalTemperature": 100,
 	"FanConfigurations": [
 	   {
-		"ReadRegister": 0x17,
-		"WriteRegister": 0x17,
+		"ReadRegister": 23,
+		"WriteRegister": 23,
 		"MinSpeedValue": 0,
 		"MaxSpeedValue": 140,
 		"IndependentReadMinMaxValues": false,
@@ -57,8 +57,8 @@
 		  ]
 	   },
 	   {
-		"ReadRegister": 0x18,
-		"WriteRegister": 0x18,
+		"ReadRegister": 24,
+		"WriteRegister": 24,
 		"MinSpeedValue": 0,
 		"MaxSpeedValue": 140,
 		"IndependentReadMinMaxValues": false,
@@ -112,7 +112,7 @@
 	   {
 		"WriteMode": "Set",
 		"WriteOccasion": "OnWriteFanSpeed",
-		"Register": 0x17,
+		"Register": 23,
 		"Value": 10,
 		"ResetRequired": true,
 		"ResetValue": 10,
@@ -122,7 +122,7 @@
 	   {
 		"WriteMode": "Set",
 		"WriteOccasion": "OnWriteFanSpeed",
-		"Register": 0x18,
+		"Register": 24,
 		"Value": 10,
 		"ResetRequired": true,
 		"ResetValue": 10,

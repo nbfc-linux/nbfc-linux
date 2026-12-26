@@ -36,8 +36,8 @@
 	   "UpThreshold": 90,
 	   "DownThreshold": 70,
 	   "FanSpeed": 100.0
-	  },
-	 ],
+	  }
+	 ]
 	}
  ],
  "RegisterWriteConfigurations": [

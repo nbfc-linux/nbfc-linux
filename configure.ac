@@ -1,4 +1,4 @@
-AC_INIT([nbfc-linux], [0.3.20], [braph93@gmx.de])
+AC_INIT([nbfc-linux], [1.3.0], [braph93@gmx.de])
 
 # Checks for programs.
 AC_PROG_CC
@@ -30,6 +30,8 @@ AC_CHECK_FUNCS([atexit memset mkdir realpath setlocale socket strchr strrchr str
 AC_CHECK_LIB([curl], [curl_easy_init], [], [AC_MSG_ERROR([libcurl not found])])
 AC_CHECK_LIB([crypto], [SHA1], [], [AC_MSG_ERROR([libcrypto (OpenSSL) not found])])
 
+libdir='${prefix}/lib'
+
 # =============================================================================
 # Init-System
 # =============================================================================
@@ -45,7 +47,7 @@ case "$init_system" in
 esac
 
 AC_MSG_CHECKING([which Init-System should be used])
-AC_MSG_RESULT([$with_init_system])
+AC_MSG_RESULT([$init_system])
 
 # =============================================================================
 # Syslog

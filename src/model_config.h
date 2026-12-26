@@ -7,21 +7,20 @@
 #include "error.h"
 #include "trace.h"
 
-#if defined(__GNUC__) || defined(__GNUG__) || defined(__clang__)
-
-#define NBFC_PACKED_ENUM  __attribute__((packed))
-
 enum NBFC_PACKED_ENUM RegisterWriteMode_ {
   RegisterWriteMode_Set,
   RegisterWriteMode_And,
   RegisterWriteMode_Or,
   RegisterWriteMode_Call,
+  RegisterWriteMode_Lua,
   RegisterWriteMode_Unset,
 };
 
 enum NBFC_PACKED_ENUM RegisterWriteOccasion_ {
   RegisterWriteOccasion_OnWriteFanSpeed,
   RegisterWriteOccasion_OnInitialization,
+  RegisterWriteOccasion_OnSuspend,
+  RegisterWriteOccasion_OnResume,
   RegisterWriteOccasion_Unset,
 };
 
@@ -47,6 +46,8 @@ enum NBFC_PACKED_ENUM TemperatureAlgorithmType_ {
   TemperatureAlgorithmType_Unset,
 };
 
+#if defined(__GNUC__) || defined(__GNUG__) || defined(__clang__)
+
 typedef enum RegisterWriteMode_        RegisterWriteMode;
 typedef enum RegisterWriteOccasion_    RegisterWriteOccasion;
 typedef enum OverrideTargetOperation_  OverrideTargetOperation;
@@ -63,19 +64,22 @@ typedef char                          TemperatureAlgorithmType;
 
 #endif /* packed enums */
 
-typedef const char* str;
-declare_array_of(str);
+typedef struct LuaCode LuaCode;
+struct LuaCode {
+  int function;
+  const char* source;
+};
 
 #include "generated/model_config.generated.h"
 
-EmbeddedControllerType    EmbeddedControllerType_FromString(const char*);
-const char*               EmbeddedControllerType_ToString(EmbeddedControllerType);
-TemperatureAlgorithmType  TemperatureAlgorithmType_FromString(const char*);
-const char*               TemperatureAlgorithmType_ToString(TemperatureAlgorithmType);
+EmbeddedControllerType   EmbeddedControllerType_FromString(const char*);
+const char*              EmbeddedControllerType_ToString(EmbeddedControllerType);
+TemperatureAlgorithmType TemperatureAlgorithmType_FromString(const char*);
+const char*              TemperatureAlgorithmType_ToString(TemperatureAlgorithmType);
 
-Error* ModelConfig_Validate(Trace*, ModelConfig*);
-Error* ModelConfig_FromFile(ModelConfig*, const char*);
-Error* ModelConfig_FindAndLoad(ModelConfig*, char*, const char*);
-void   ModelConfig_Free(ModelConfig*);
+Error ModelConfig_Validate(Trace*, ModelConfig*);
+Error ModelConfig_FromFile(ModelConfig*, const char*);
+Error ModelConfig_FindAndLoad(ModelConfig*, char*, const char*);
+void  ModelConfig_Free(ModelConfig*);
 
 #endif

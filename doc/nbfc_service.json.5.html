@@ -1,10 +1,11 @@
-<h1>NAME</h1>
+<h1 id="name">NAME</h1>
 <p>nbfc_service.json - Notebook FanControl service configuration</p>
-<h1>CONFIGURATION</h1>
+<h1 id="configuration">CONFIGURATION</h1>
 <p><strong>NOTE</strong>: Comments can be added in any JSON object by
-using the <strong>Comment</strong> field.</p>
-<h2>ServiceConfig</h2>
-<p>Main configuration file of nbfc_service (<em>/etc/nbfc.json</em>)</p>
+using the <strong>Comment</strong> or the <strong>#</strong> field.</p>
+<h2 id="serviceconfig">ServiceConfig</h2>
+<p>Main configuration file of nbfc_service
+(<em>/etc/nbfc/nbfc.json</em>).</p>
 <p><strong>SelectedConfigId</strong>: <em>String</em></p>
 <blockquote>
 <p>The selected config model. This equals the basename of a notebook
@@ -12,27 +13,51 @@ model configuration file. Absolute file paths can also be specified.</p>
 </blockquote>
 <p><strong>EmbeddedControllerType</strong>: <em>String</em></p>
 <blockquote>
+<p>Selects the implementation used to access the embedded
+controller.</p>
 <blockquote>
 <ul>
-<li><p><strong>ec_sys</strong>: Use the ec_sys kernel module for writing
-to the embedded controller.</p></li>
-<li><p><strong>acpi_ec</strong>: Use the acpi_ec kernel module for
-writing to the embedded controller.</p></li>
-<li><p><strong>dev_port</strong>: Write to the embedded controller using
+<li><p><strong>ec_sys</strong>: Use the ec_sys kernel module.</p></li>
+<li><p><strong>acpi_ec</strong>: Use the acpi_ec kernel module.</p></li>
+<li><p><strong>dev_port</strong>: Access the embedded controller via
 /dev/port.</p></li>
-<li><p><strong>dummy</strong>: Don't write to the embedded controller at
+<li><p><strong>dummy</strong>: Do not access the embedded controller at
 all.</p></li>
 </ul>
 </blockquote>
 <p>If not given, the embedded controller type will be automatically
 selected.</p>
 </blockquote>
-<p><strong>TargetFanSpeeds</strong>: <em>Array of Floats</em></p>
+<p><strong>FanTemperatureSources</strong>: <em>Array of
+FanTemperatureSourceConfig</em></p>
+<blockquote>
+<p>Used for configuring which sensors are attached to a fan.</p>
+</blockquote>
+<h2 id="fantemperaturesourceconfig">FanTemperatureSourceConfig</h2>
+<p>Configures which sensors are attached to a fan.</p>
+<p><strong>FanIndex</strong>: <em>Integer</em> &gt;= 0 &amp;&amp;
+<em>Integer</em> &lt;= 255</p>
+<blockquote>
+<p>Specify which fan should be configured.</p>
+</blockquote>
+<p><strong>TemperatureAlgorithmType</strong>: <em>String</em></p>
+<blockquote>
+<p>See
+<strong>FanConfiguration</strong>-&gt;<strong>TemperatureAlgorithmType</strong>.</p>
+</blockquote>
+<p><strong>Sensors</strong>: <em>Array of String</em></p>
+<blockquote>
+<p>See
+<strong>FanConfiguration</strong>-&gt;<strong>Sensors</strong>.</p>
+</blockquote>
+<h2 id="servicestate">ServiceState</h2>
+<p>State file of the service (<em>/var/lib/nbfc/state.json</em>).</p>
+<p><strong>TargetFanSpeeds</strong>: <em>Array of Float</em></p>
 <blockquote>
 <p>This holds the fixed speed of the fans. A value of
 <strong>-1</strong> means the fan should be left in auto mode.</p>
 </blockquote>
-<h2>ModelConfig</h2>
+<h2 id="modelconfig">ModelConfig</h2>
 <p><strong>NotebookModel</strong>: <em>String</em></p>
 <blockquote>
 <p>The Notebook Model as described in your BIOS. See <strong>nbfc
@@ -42,10 +67,14 @@ get-model-name.</strong></p>
 <blockquote>
 <p>The Author of the config file. Enter whatever you want.</p>
 </blockquote>
+<p><strong>Notice</strong>: <em>String</em></p>
+<blockquote>
+<p>A notice that will be printed when this configuration is set.</p>
+</blockquote>
 <p><strong>LegacyTemperatureThresholdsBehaviour</strong>:
 <em>Boolean</em></p>
 <blockquote>
-<p>This option was introduced for beeing backwards compatible with
+<p>This option was introduced for being backwards compatible with
 configuration files from the original NBFC project. The default is
 <strong>false</strong>. Do not use this option for new configuration
 files.</p>
@@ -59,22 +88,56 @@ milliseconds).</p>
 <blockquote>
 <p>If the temperature exceeds this threshold, NBFC will ignore all
 Temperature threshold elements and set the fan to 100% speed until the
-temperature drops below
-(<strong>CriticalTemperature</strong>-<strong>CriticalTemperatureOffset</strong>).</p>
+temperature drops below (<strong>CriticalTemperature</strong> minus
+<strong>CriticalTemperatureOffset</strong>).</p>
+<p>Can be overwritten by <strong>FanConfiguration</strong>'s
+<strong>CriticalTemperature</strong>.</p>
 </blockquote>
 <p><strong>CriticalTemperatureOffset</strong>: <em>Integer</em> &gt;
 0</p>
 <blockquote>
-<p>See <strong>CriticalTemperature</strong></p>
+<p>See <strong>CriticalTemperature</strong>.</p>
+<p>Can be overwritten by <strong>FanConfiguration</strong>'s
+<strong>CriticalTemperatureOffset</strong>.</p>
 </blockquote>
 <p><strong>ReadWriteWords</strong>: <em>Boolean</em></p>
 <blockquote>
 <p>If <strong>true</strong>, NBFC will combine two 8 bit registers to
 one 16-bit register when reading from or writing to the EC
 registers.</p>
+<p><strong>DEPRECATED.</strong> Use
+<strong>FanConfiguration</strong>-&gt;<strong>ReadWords</strong> and
+<strong>FanConfiguration</strong>-&gt;<strong>WriteWords</strong>
+instead.</p>
+</blockquote>
+<p><strong>LuaLibraries</strong>: <em>Array of String</em></p>
+<blockquote>
+<p>Import additional Lua libraries.</p>
+<p>Example:</p>
+<blockquote>
+<p>"LuaLibraries": ["math"]</p>
+</blockquote>
+<p>Available libraries:</p>
+<ul>
+<li><p><strong>base</strong>: Provides core global functions.</p></li>
+<li><p><strong>math</strong>: Provides standard mathematical functions
+and constants.</p></li>
+<li><p><strong>string</strong>: Provides functions for pattern matching
+and basic string manipulation.</p></li>
+<li><p><strong>table</strong>: Provides utilities for creating and
+manipulating tables (arrays and dictionaries).</p></li>
+<li><p><strong>io</strong>: Provides file input/output facilities and
+stream-based I/O operations.</p></li>
+<li><p><strong>os</strong>: Provides operating system interface
+functions such as time, environment, and process control.</p></li>
+</ul>
+</blockquote>
+<p><strong>FirmwareFingerprint</strong>: <em>Array of String</em></p>
+<blockquote>
+<p>See <strong>FIRMWARE FINGERPRINTING</strong>.</p>
 </blockquote>
 <p><strong>FanConfigurations</strong>: <em>Array of
-FanConfigurations</em></p>
+FanConfiguration</em></p>
 <blockquote>
 <p>Array of at least one FanConfiguration</p>
 </blockquote>
@@ -83,62 +146,127 @@ RegisterWriteConfiguration</em></p>
 <blockquote>
 <p>Array of RegisterWriteConfiguration</p>
 </blockquote>
-<h2>FanConfiguration</h2>
-<p>Defines how NBFC controls a fan</p>
+<h2 id="fanconfiguration">FanConfiguration</h2>
+<p>Defines how NBFC controls a fan.</p>
 <p><strong>FanDisplayName</strong>: <em>String</em></p>
 <blockquote>
-<p>Fan display name</p>
+<p>Sets the fan display name.</p>
+</blockquote>
+<p><strong>CriticalTemperature</strong>: <em>Integer</em></p>
+<blockquote>
+<p>If the temperature exceeds this threshold, NBFC will ignore all
+Temperature threshold elements and set the fan to 100% speed until the
+temperature drops below (<strong>CriticalTemperature</strong> minus
+<strong>CriticalTemperatureOffset</strong>).</p>
+</blockquote>
+<p><strong>CriticalTemperatureOffset</strong>: <em>Integer</em> &gt;
+0</p>
+<blockquote>
+<p>See <strong>CriticalTemperature</strong>.</p>
+</blockquote>
+<p><strong>ReadWords</strong>: <em>Boolean</em></p>
+<blockquote>
+<p>If <strong>true</strong>, NBFC will combine two 8 bit registers to
+one 16-bit register when reading from the EC.</p>
+<p>Overrides
+<strong>ModelConfig</strong>-&gt;<strong>ReadWriteWords</strong>.</p>
+</blockquote>
+<p><strong>WriteWords</strong>: <em>Boolean</em></p>
+<blockquote>
+<p>If <strong>true</strong>, NBFC will combine two 8 bit registers to
+one 16-bit register when writing to the EC.</p>
+<p>Overrides
+<strong>ModelConfig</strong>-&gt;<strong>ReadWriteWords</strong>.</p>
 </blockquote>
 <p><strong>ReadRegister</strong>: <em>Integer</em> &gt;= 0 &amp;&amp;
 <em>Integer</em> &lt;= 255</p>
 <blockquote>
 <p>The register from which NBFC reads the fan speed.</p>
+<p>This option is mutually exclusive to <strong>ReadAcpiMethod</strong>
+and <strong>ReadLuaCode</strong>. Only one of them can be set at a
+time.</p>
+</blockquote>
+<p><strong>ReadAcpiMethod</strong>: <em>String</em></p>
+<blockquote>
+<p>The ACPI method for reading the fan speed.</p>
+<p>Example:</p>
+<blockquote>
+<p>"ReadAcpiMethod": "\\_SB.PCI0.LPCB.EC0.GFSD"</p>
+</blockquote>
+<p>This option is mutually exclusive to <strong>ReadRegister</strong>
+and <strong>ReadLuaCode</strong>. Only one of them can be set at a
+time.</p>
+</blockquote>
+<p><strong>ReadLuaCode</strong>: <em>String</em> or <em>Array of
+String</em></p>
+<blockquote>
+<p>The Lua code to be executed for reading the fan speed. See<strong>
+LUA CODE</strong>.</p>
+<p>Example:</p>
+<blockquote>
+<p>"ReadLuaCode": "return acpi_call(\"\\\\_SB.PCI0.LPCB.EC0.GFSD\")"</p>
+</blockquote>
+<p>This option is mutually exclusive to <strong>ReadRegister</strong>
+and <strong>ReadAcpiMethod</strong>. Only one of them can be set at a
+time.</p>
 </blockquote>
 <p><strong>WriteRegister</strong>: <em>Integer</em> &gt;= 0 &amp;&amp;
 <em>Integer</em> &lt;= 255</p>
 <blockquote>
 <p>The register which NBFC uses to control the fan.</p>
+<p>This option is mutually exclusive to <strong>WriteAcpiMethod</strong>
+and <strong>WriteLuaCode</strong>. Only one of them can be set at a
+time.</p>
 </blockquote>
-<p><strong>ReadAcpiCommand</strong>: <em>String</em></p>
-<blockquote>
-<p>The ACPI method for reading the fan speed.</p>
-<p>Example:</p>
-<blockquote>
-<p>"ReadAcpiCommand": "\\_SB.PCI0.LPCB.EC0.GFSD"</p>
-</blockquote>
-<p>This option is mutually exclusive to <strong>ReadRegister</strong>.
-Only one of them can be set at a time.</p>
-</blockquote>
-<p><strong>WriteAcpiCommand</strong>: <em>String</em></p>
+<p><strong>WriteAcpiMethod</strong>: <em>String</em></p>
 <blockquote>
 <p>The ACPI method for writing the fan speed. The command must contain a
 placeholder ($) which will be replaced by the fan speed.</p>
 <p>Example:</p>
 <blockquote>
-<p>"WriteAcpiCommand": "\\_SB.PCI0.LPCB.EC0.SFSD $"</p>
+<p>"WriteAcpiMethod": "\\_SB.PCI0.LPCB.EC0.SFSD $"</p>
 </blockquote>
-<p>This option is mutually exclusive to <strong>WriteRegister</strong>.
-Only one of them can be set at a time.</p>
+<p>This option is mutually exclusive to <strong>WriteRegister</strong>
+and <strong>WriteLuaCode</strong>. Only one of them can be set at a
+time.</p>
 </blockquote>
-<p><strong>MinSpeedValue</strong>: <em>Integer</em></p>
+<p><strong>WriteLuaCode</strong>: <em>String</em> or <em>Array of
+String</em></p>
+<blockquote>
+<p>The Lua code to execute for writing the fan speed. See<strong> LUA
+CODE</strong>.</p>
+<p>Example:</p>
+<blockquote>
+<p>"WriteLuaCode": "return acpi_call(\"\\\\_SB.PCI0.LPCB.EC0.SFSD \" ..
+get_value())"</p>
+</blockquote>
+<p>This option is mutually exclusive to <strong>WriteRegister</strong>
+and <strong>WriteAcpiMethod</strong>. Only one of them can be set at a
+time.</p>
+</blockquote>
+<p><strong>MinSpeedValue</strong>: <em>Integer</em> &gt;= 0 &amp;&amp;
+<em>Integer</em> &lt;= 65535</p>
 <blockquote>
 <p>The value which puts the fan to the lowest possible speed (usually
 this stops the fan). Must be an integer between 0 and 255 or 0 and 65535
 if <strong>ReadWriteWords</strong> is <strong>true</strong>. Note:
 <strong>MinSpeedValue</strong> does not necessarily have to be smaller
-than <strong>MaxSpeedValue.</strong></p>
+than <strong>MaxSpeedValue</strong>.</p>
 </blockquote>
-<p><strong>MaxSpeedValue</strong>: <em>Integer</em></p>
+<p><strong>MaxSpeedValue</strong>: <em>Integer</em> &gt;= 0 &amp;&amp;
+<em>Integer</em> &lt;= 65535</p>
 <blockquote>
 <p>The value which puts the fan to the highest possible fan speed.</p>
 </blockquote>
-<p><strong>MinSpeedValueRead</strong>: <em>Integer</em></p>
+<p><strong>MinSpeedValueRead</strong>: <em>Integer</em> &gt;= 0
+&amp;&amp; <em>Integer</em> &lt;= 65535</p>
 <blockquote>
 <p>The value which corresponds to the lowest possible fan speed. Will be
 ignored if <strong>IndependentReadMinMaxValues</strong> is
 <strong>false</strong>.</p>
 </blockquote>
-<p><strong>MaxSpeedValueRead</strong>: <em>Integer</em></p>
+<p><strong>MaxSpeedValueRead</strong>: <em>Integer</em> &gt;= 0
+&amp;&amp; <em>Integer</em> &lt;= 65535</p>
 <blockquote>
 <p>The value which corresponds to the highest possible fan speed. Will
 be ignored if <strong>IndependentReadMinMaxValues</strong> is
@@ -148,22 +276,38 @@ be ignored if <strong>IndependentReadMinMaxValues</strong> is
 <blockquote>
 <p>Defines if independent minimum/maximum values should be applied for
 read operations.</p>
+<p>This enables <strong>MinSpeedValueRead</strong> and
+<strong>MaxSpeedValueRead</strong>.</p>
 </blockquote>
 <p><strong>ResetRequired</strong>: <em>Boolean</em></p>
 <blockquote>
 <p>Defines if the EC should be reset before the service is shut
 down.</p>
 </blockquote>
-<p><strong>FanSpeedResetValue</strong>: <em>Integer</em></p>
+<p><strong>FanSpeedResetValue</strong>: <em>Integer</em> &gt;= 0
+&amp;&amp; <em>Integer</em> &lt;= 65535</p>
 <blockquote>
 <p>Defines the value which will be written to
 <strong>WriteRegister</strong> to reset the EC.</p>
+<p>This option is mutually exclusive to <strong>ResetAcpiMethod</strong>
+and <strong>ResetLuaCode</strong>. Only one of them can be set at a
+time.</p>
 </blockquote>
-<p><strong>ResetAcpiCommand</strong>: <em>String</em></p>
+<p><strong>ResetAcpiMethod</strong>: <em>String</em></p>
 <blockquote>
 <p>The ACPI method to call upon fan reset.</p>
 <p>This option is mutually exclusive to
-<strong>FanSpeedResetValue</strong>. Only one of them can be set at a
+<strong>FanSpeedResetValue</strong> and <strong>ResetLuaCode</strong>.
+Only one of them can be set at a time.</p>
+</blockquote>
+<p><strong>ResetLuaCode</strong>: <em>String</em> or <em>Array of
+String</em></p>
+<blockquote>
+<p>The Lua code to be executed upon fan reset. See<strong> LUA
+CODE</strong>.</p>
+<p>This option is mutually exclusive to
+<strong>FanSpeedResetValue</strong> and
+<strong>ResetAcpiMethod</strong>. Only one of them can be set at a
 time.</p>
 </blockquote>
 <p><strong>Sensors</strong>: <em>Array of String</em></p>
@@ -194,11 +338,17 @@ specified sensors</p></li>
 </ul>
 </blockquote>
 <p><strong>TemperatureThresholds</strong>: <em>Array of
-TemperatureThresholds</em></p>
+TemperatureThreshold</em></p>
+<blockquote>
+<p>Defines how fast the fan runs at different temperatures.</p>
+</blockquote>
 <p><strong>FanSpeedPercentageOverrides</strong>: <em>Array of
 FanSpeedPercentageOverride</em></p>
-<h2>RegisterWriteConfiguration</h2>
-<p>Allows to write to any EC register</p>
+<blockquote>
+<p>Overrides the default algorithm to calculate fan speeds.</p>
+</blockquote>
+<h2 id="registerwriteconfiguration">RegisterWriteConfiguration</h2>
+<p>Allows to write to any EC register.</p>
 <p><strong>WriteMode</strong>: <em>String</em></p>
 <blockquote>
 <p>Defines how the value will be written:</p>
@@ -210,8 +360,9 @@ register &amp; value)</p></li>
 <li><p><strong>Or</strong>: performs a binary OR operation (register =
 register | value)</p></li>
 <li><p><strong>Call</strong>: calls the ACPI method stored in
-<strong>AcpiCommand</strong> or
-<strong>ResetAcpiCommand</strong></p></li>
+<strong>AcpiMethod</strong> or <strong>ResetAcpiMethod</strong></p></li>
+<li><p><strong>Lua</strong>: executes the Lua code stored in
+<strong>LuaCode</strong> or <strong>ResetLuaCode</strong></p></li>
 </ul>
 </blockquote>
 <p><strong>WriteOccasion</strong>: <em>String</em></p>
@@ -219,10 +370,13 @@ register | value)</p></li>
 <p>Defines when the value should be written:</p>
 <ul>
 <li><p><strong>OnInitialization</strong>: writes the value once upon
-initialization (everytimee the fan control service is enabled or a
-config is applied)</p></li>
-<li><p><strong>OnWriteFanSpeed</strong>: writes the value everytimee the
+initialization (every time the fan control service starts).</p></li>
+<li><p><strong>OnWriteFanSpeed</strong>: writes the value every time the
 fan speed is set.</p></li>
+<li><p><strong>OnSuspend</strong>: writes the value every time the
+system suspends.</p></li>
+<li><p><strong>OnResume</strong>: writes the value every time the system
+resumes from suspend.</p></li>
 </ul>
 </blockquote>
 <p><strong>Register</strong>: <em>Integer</em> &gt;= 0 &amp;&amp;
@@ -230,30 +384,54 @@ fan speed is set.</p></li>
 <blockquote>
 <p>The register which will be manipulated.</p>
 </blockquote>
-<p><strong>Value</strong>: <em>Integer</em></p>
+<p><strong>Value</strong>: <em>Integer</em> &gt;= 0 &amp;&amp;
+<em>Integer</em> &lt;= 255</p>
 <blockquote>
 <p>The value which will be written.</p>
+<p>This option is mutually exclusive to <strong>AcpiMethod</strong> and
+<strong>LuaCode</strong>. Only one of them can be set at a time.</p>
 </blockquote>
-<p><strong>AcpiCommand</strong>: <em>String</em></p>
+<p><strong>AcpiMethod</strong>: <em>String</em></p>
 <blockquote>
 <p>The ACPI method to call.</p>
-<p>This option is mutually exclusive to <strong>Value</strong>. Only one
-of them can be set at a time.</p>
+<p>This option is mutually exclusive to <strong>Value</strong> and
+<strong>LuaCode</strong>. Only one of them can be set at a time.</p>
+</blockquote>
+<p><strong>LuaCode</strong>: <em>String</em> or <em>Array of
+String</em></p>
+<blockquote>
+<p>The Lua code to be executed. See<strong> LUA CODE</strong>.</p>
+<p>This option is mutually exclusive to <strong>Value</strong> and
+<strong>AcpiMethod</strong>. Only one of them can be set at a time.</p>
 </blockquote>
 <p><strong>ResetRequired</strong>: <em>Boolean</em></p>
 <blockquote>
 <p>Defines if the register should be reset before the service is shut
 down.</p>
 </blockquote>
-<p><strong>ResetValue</strong>: <em>Integer</em></p>
+<p><strong>ResetValue</strong>: <em>Integer</em> &gt;= 0 &amp;&amp;
+<em>Integer</em> &lt;= 255</p>
 <blockquote>
 <p>The value which will be written upon reset.</p>
+<p>This option is mutually exclusive to <strong>ResetAcpiMethod</strong>
+and <strong>ResetLuaCode</strong>. Only one of them can be set at a
+time.</p>
 </blockquote>
-<p><strong>ResetAcpiCommand</strong>: <em>String</em></p>
+<p><strong>ResetAcpiMethod</strong>: <em>String</em></p>
 <blockquote>
 <p>The ACPI method to call upon reset.</p>
-<p>This option is mutually exclusive to <strong>ResetValue</strong>.
-Only one of them can be set at a time.</p>
+<p>This option is mutually exclusive to <strong>ResetValue</strong> and
+<strong>ResetLuaCode</strong>. Only one of them can be set at a
+time.</p>
+</blockquote>
+<p><strong>ResetLuaCode</strong>: <em>String</em> or <em>Array of
+String</em></p>
+<blockquote>
+<p>The Lua code to be executed upon reset. See<strong> LUA
+CODE</strong>.</p>
+<p>This option is mutually exclusive to <strong>ResetValue</strong> and
+<strong>ResetAcpiMethod</strong>. Only one of them can be set at a
+time.</p>
 </blockquote>
 <p><strong>ResetWriteMode</strong>: <em>String</em></p>
 <blockquote>
@@ -264,14 +442,15 @@ Only one of them can be set at a time.</p>
 <p>A short description of what effect the
 <strong>RegisterWriteConfiguration</strong> will have.</p>
 </blockquote>
-<h2>FanSpeedPercentageOverride</h2>
+<h2 id="fanspeedpercentageoverride">FanSpeedPercentageOverride</h2>
 <p>Overrides the default algorithm to calculate fan speeds.</p>
 <p><strong>FanSpeedPercentage</strong>: <em>Float</em> &gt;= 0.0
 &amp;&amp; <em>Float</em> &lt;= 100.0</p>
 <blockquote>
 <p>The fan speed in percent.</p>
 </blockquote>
-<p><strong>FanSpeedValue</strong>: <em>Integer</em></p>
+<p><strong>FanSpeedValue</strong>: <em>Integer</em> &gt;= 0 &amp;&amp;
+<em>Integer</em> &lt;= 65535</p>
 <blockquote>
 <p>The fan speed value which will be written to
 <strong>WriteRegister</strong>.</p>
@@ -294,25 +473,206 @@ operations.</p></li>
 </ul>
 </blockquote>
 </blockquote>
-<h2>TemperatureThreshold</h2>
+<h2 id="temperaturethreshold">TemperatureThreshold</h2>
 <p>Defines how fast the fan runs at different temperatures.</p>
 <p><strong>UpThreshold</strong>: <em>Integer</em></p>
 <blockquote>
 <p>NBFC will select the next upper threshold as soon as the temperature
-exceeds <em>UpThreshold</em>(in celsius).</p>
+exceeds <em>UpThreshold</em> (in celsius).</p>
 </blockquote>
 <p><strong>DownThreshold</strong>: <em>Integer</em></p>
 <blockquote>
 <p>NBFC will select the next lower threshold as soon as the temperature
-falls below the <em>DownThreshold</em>(in celsius).</p>
+falls below the <em>DownThreshold</em> (in celsius).</p>
 </blockquote>
 <p><strong>FanSpeed</strong>: <em>Float</em> &gt;= 0.0 &amp;&amp;
 <em>Float</em> &lt;= 100.0</p>
 <blockquote>
 <p>The fan speed in percent.</p>
 </blockquote>
-<h1>FILES</h1>
-<p><em>/etc/nbfc.json</em></p>
+<h1 id="lua-code">LUA CODE</h1>
+<p>NBFC-Linux allows executing <strong>Lua</strong> code to implement
+more complex read or write operations.</p>
+<p>Lua code can be specified as either a <em>String</em> or an <em>Array
+of String</em>.</p>
+<h2 id="return-values">Return Values</h2>
+<p>Every Lua code must return exactly two values: <strong>Error</strong>,
+<strong>Result.</strong></p>
+<p><strong>Error</strong> is either <strong>nil</strong> (on success) or
+a <strong>string</strong> describing the error (on failure).</p>
+<p><strong>Result</strong> is an <strong>integer</strong> and is used
+for read operations. For write operations this value is ignored
+(returning <strong>0</strong> is recommended).</p>
+<h2 id="available-lua-functions">Available Lua Functions</h2>
+<p>The following functions are exposed to Lua:</p>
+<p><strong>acpi_call</strong>(<strong>method</strong>):</p>
+<blockquote>
+<p>Executes an ACPI method. Returns <strong>error</strong>,
+<strong>value</strong> (integer).</p>
+</blockquote>
+<p><strong>acpi_call_raw</strong>(<strong>method</strong>):</p>
+<blockquote>
+<p>Executes an ACPI method and returns the raw result as a string.
+Returns <strong>error</strong>, <strong>value</strong> (string).</p>
+</blockquote>
+<p><strong>acpi_get_int</strong>(<strong>acpi_result</strong>,
+<strong>path</strong>):</p>
+<blockquote>
+<p>Extracts the integer located at <strong>path</strong> from an ACPI
+result. Returns <strong>error</strong>, <strong>value</strong>
+(integer).</p>
+<p>Example:</p>
+<blockquote>
+<p>result = "{[0x0, 0x0], [0xFF, 0x0]}"<br />
+e, v = acpi_get_int(result, "1 0")<br />
+-- v is 0xFF</p>
+</blockquote>
+</blockquote>
+<p><strong>sensors_get_temperature</strong>(<strong>sensor</strong>,
+<strong>algorithm</strong>):</p>
+<blockquote>
+<p>Returns the temperature of the named sensor in degrees Celsius.
+<em>sensor</em> may be a sensor name (for example
+<strong>nvidia-ml</strong>), a group such as <strong>@CPU</strong> or
+<strong>@GPU</strong>, or a hwmon source name. The optional
+<em>algorithm</em> is one of <strong>Average</strong>,
+<strong>Min</strong> or <strong>Max</strong> (default:
+<strong>Average</strong>). Returns <strong>error</strong>,
+<strong>value</strong> (integer).</p>
+</blockquote>
+<p><strong>ec_read</strong>(<strong>register</strong>):</p>
+<blockquote>
+<p>Reads a byte from the embedded controller. Returns
+<strong>error</strong>, <strong>value</strong>.</p>
+</blockquote>
+<p><strong>ec_read_word</strong>(<strong>register</strong>):</p>
+<blockquote>
+<p>Reads two bytes and combines them into a single value. Returns
+<strong>error</strong>, <strong>value</strong>.</p>
+</blockquote>
+<p><strong>ec_write</strong>(<strong>register</strong>,
+<strong>value</strong>):</p>
+<blockquote>
+<p>Writes a byte to the embedded controller. Returns
+<strong>error</strong>, <strong>0</strong>.</p>
+</blockquote>
+<p><strong>ec_write_word</strong>(<strong>register</strong>,
+<strong>value</strong>):</p>
+<blockquote>
+<p>Writes a 16-bit value to a two-byte register. Returns
+<strong>error</strong>, <strong>0</strong>.</p>
+</blockquote>
+<h2 id="lua-libraries">Lua Libraries</h2>
+<p>To keep memory usage as low as possible, no Lua libraries are loaded
+by default. They must be explicitly loaded when needed. See
+<strong>ModelConfig</strong>-&gt;<strong>LuaLibraries</strong> for
+details.</p>
+<h2 id="coding-conventions">Coding Conventions</h2>
+<p>If possible, use the variables <strong>e</strong> (error) and
+<strong>v</strong> (value) for capturing the result of NBFC
+functions.</p>
+<h2 id="testing-configuration">Testing Configuration</h2>
+<p>If a configuration uses Lua code, ensure that it works correctly with
+<strong>nbfc rate-config</strong>. During rating, <strong>nbfc
+rate-config</strong> replaces all NBFC-specific Lua functions with dummy
+implementations that always return <strong>nil</strong>,
+<strong>1</strong>.</p>
+<h1 id="firmware-fingerprinting">FIRMWARE FINGERPRINTING</h1>
+<p>Firmware fingerprinting can be used to ensure that a configuration
+file matches a specific notebook firmware.</p>
+<p>This is especially important for configurations that invoke WMI
+methods. Many notebook vendors reuse the same WMI method names across
+different notebook models while changing the internal implementation and
+method arguments. As a result, matching method names alone is often
+insufficient to determine whether a configuration is compatible with a
+specific firmware.</p>
+<p>Fingerprinting allows AML methods to be analyzed for specific code
+patterns.</p>
+<h2 id="fingerprint-syntax">Fingerprint Syntax</h2>
+<p>Fingerprints are written using AML syntax. A fingerprint always
+begins with a method definition, followed by AML code that is searched
+for within the method body.</p>
+<p>In addition to regular AML syntax, two wildcard operators are
+supported:</p>
+<p><strong>..</strong></p>
+<blockquote>
+<p>Matches any code within the current block scope, but only at the
+current scope level.</p>
+</blockquote>
+<p><strong>...</strong></p>
+<blockquote>
+<p>Matches any code within the current block scope, including code
+contained in nested scopes.</p>
+</blockquote>
+<p>Example:</p>
+<blockquote>
+<p>Given the following method:</p>
+<blockquote>
+<pre><code>Method (\FOO, 2, Serialized) {
+    SMTH()
+
+    Switch (Arg0) {
+        Case (0xDEAD) {
+            If (Arg1 == 0xBEEF) {
+                FMTH()
+                Return (One)
+            }
+        }
+    }
+}</code></pre>
+</blockquote>
+<p>The following patterns would <strong>match</strong>:</p>
+<blockquote>
+<ul>
+<li><p>Method(\FOO)</p></li>
+<li><p>Method(\FOO) { ... 0xDEAD</p></li>
+<li><p>Method(\FOO) { ... 0xBEEF</p></li>
+<li><p>Method(\FOO) { ... Switch (Arg0) { .. Case (0xDEAD)</p></li>
+<li><p>Method(\FOO) { ... Switch (Arg0) { .. Case (0xDEAD) { ... If
+(Arg1 == 0xBEEF)</p></li>
+<li><p>Method(\FOO) { ... Switch (Arg0) { .. Case (0xDEAD) { ... If
+(Arg1 == 0xBEEF) { ... FMTH()</p></li>
+<li><p>Method(\FOO) { ... Switch (Arg0) { .. Case (0xDEAD) { ...
+FMTH()</p></li>
+</ul>
+</blockquote>
+<p>The following patterns would <strong>not match</strong>:</p>
+<blockquote>
+<ul>
+<li><p>Method(\FOO) { .. 0xDEAD</p></li>
+<li><p>Method(\FOO) { Switch (Arg0)</p></li>
+</ul>
+</blockquote>
+</blockquote>
+<h2 id="matching-rules">Matching Rules</h2>
+<blockquote>
+<ul>
+<li><p>Whitespace is ignored</p></li>
+<li><p>Comments are ignored</p></li>
+<li><p>Only the basename of the identifiers are matched</p></li>
+<li><p>Only scope hierarchy and ordering are considered</p></li>
+<li><p>Intermediate code between matched blocks is ignored</p></li>
+</ul>
+</blockquote>
+<h2 id="recommendations">Recommendations</h2>
+<p>When writing fingerprints:</p>
+<blockquote>
+<ul>
+<li><p>Match magic numbers used by WMI method calls whenever
+possible</p></li>
+<li><p>Do not use fully qualified identifiers (use <strong>FOO</strong>
+instead of <strong>\_SB.DEV0.FOO</strong>)</p></li>
+<li><p>Avoid unnecessary parentheses, as they are ignored during
+matching (use <strong>If (FOO == 0x0)</strong> instead of <strong>If
+((Foo == 0x0))</strong>)</p></li>
+<li><p>The <strong>..</strong> operator should only be used when
+matching a direct child block is required. A common example is matching
+<strong>Case()</strong> blocks within a <strong>Switch()</strong>
+statement, where only direct descendants should be considered.</p></li>
+</ul>
+</blockquote>
+<h1 id="files">FILES</h1>
+<p><em>/etc/nbfc/nbfc.json</em></p>
 <blockquote>
 <p>The main configuration file for nbfc_service.</p>
 </blockquote>
@@ -349,9 +709,9 @@ directory take precedence over those in
 <blockquote>
 <p>State file of nbfc_service. This holds the current fan speeds.</p>
 </blockquote>
-<h1>AUTHOR</h1>
+<h1 id="author">AUTHOR</h1>
 <p>Benjamin Abendroth (braph93@gmx.de)</p>
-<h1>SEE ALSO</h1>
+<h1 id="see-also">SEE ALSO</h1>
 <p><strong>nbfc</strong>(1), <strong>nbfc_service</strong>(1),
 <strong>ec_probe</strong>(1), <strong>fancontrol</strong>(1),
 <strong>sensors</strong>(1)</p>
