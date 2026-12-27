@@ -290,6 +290,8 @@ static Error Server_AcceptClient(void) {
 
   Client* client = Server_AllocateClient();
   if (! client) {
+    static const char msg[] = "{\"Error\": \"Too many connections\"}" PROTOCOL_END_MARKER;
+    IO_SendAll(new_socket, msg, sizeof(msg) - 1);
     close(new_socket);
     errno = ECONNREFUSED;
     return err_stdlib(NULL);
