@@ -1,0 +1,61 @@
+{
+  "LegacyTemperatureThresholdsBehaviour": true,
+  "NotebookModel": "HP ENVY Laptop 13-ad1xx",
+  "Author": "Superboy188",
+  "EcPollInterval": 100,
+  "CriticalTemperature": 88,
+  "ReadWriteWords": false,
+  "FanConfigurations": [
+    {
+      "FanDisplayName": "CPU/System Fan",
+      "ReadRegister": 113,
+      "WriteRegister": 220,
+      "MinSpeedValue": 57,
+      "MaxSpeedValue": 74,
+      "MinSpeedValueRead": 0,
+      "MaxSpeedValueRead": 25,
+      "IndependentReadMinMaxValues": true,
+      "ResetRequired": false,
+      "FanSpeedResetValue": 45,
+      "TemperatureThresholds": [
+        {
+          "UpThreshold": 0,
+          "DownThreshold": 0,
+          "FanSpeed": 0.000000
+        },
+        {
+          "UpThreshold": 56,
+          "DownThreshold": 46,
+          "FanSpeed": 30.000000
+        },
+        {
+          "UpThreshold": 66,
+          "DownThreshold": 56,
+          "FanSpeed": 53.000000
+        },
+        {
+          "UpThreshold": 73,
+          "DownThreshold": 64,
+          "FanSpeed": 77.000000
+        },
+        {
+          "UpThreshold": 78,
+          "DownThreshold": 70,
+          "FanSpeed": 100.000000
+        }
+      ],
+      "FanSpeedPercentageOverrides": [
+        {
+          "FanSpeedPercentage": 0.000000,
+          "FanSpeedValue": 0,
+          "TargetOperation": "Read"
+        },
+        {
+          "FanSpeedPercentage": 0.000000,
+          "FanSpeedValue": 45,
+          "TargetOperation": "Write"
+        }
+      ]
+    }
+  ]
+}
