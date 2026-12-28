@@ -17,6 +17,7 @@
          "ResetRequired": true,
          "FanSpeedResetValue": 50,
          "FanDisplayName": "CPU fan",
+         "Sensors": ["@CPU"],
          "TemperatureThresholds": [
           {
            "UpThreshold": 45,
@@ -66,6 +67,7 @@
          "ResetRequired": true,
          "FanSpeedResetValue": 50,
          "FanDisplayName": "GPU fan",
+         "Sensors": ["@GPU"],
          "TemperatureThresholds": [
           {
            "UpThreshold": 45,
