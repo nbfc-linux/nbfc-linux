@@ -1,0 +1,30 @@
+{
+ "LegacyTemperatureThresholdsBehaviour": true,
+ "NotebookModel": "HP OMEN Laptop 15-dc0xxx",
+ "Author": "Custom 84DA",
+ "EcPollInterval": 1000,
+ "ReadWriteWords": false,
+ "CriticalTemperature": 90,
+ "FanConfigurations": [
+  {
+   "ReadRegister": 88,
+   "WriteRegister": 88,
+   "MinSpeedValue": 57,
+   "MaxSpeedValue": 96,
+   "IndependentReadMinMaxValues": true,
+   "MinSpeedValueRead": 57,
+   "MaxSpeedValueRead": 96,
+   "ResetRequired": false,
+   "FanSpeedResetValue": 0,
+   "FanDisplayName": "CPU Fan",
+   "TemperatureThresholds": [
+    { "UpThreshold": 0,  "DownThreshold": 0,  "FanSpeed": 0.0 },
+    { "UpThreshold": 48, "DownThreshold": 40, "FanSpeed": 25.0 },
+    { "UpThreshold": 58, "DownThreshold": 48, "FanSpeed": 45.0 },
+    { "UpThreshold": 68, "DownThreshold": 58, "FanSpeed": 65.0 },
+    { "UpThreshold": 78, "DownThreshold": 68, "FanSpeed": 85.0 },
+    { "UpThreshold": 85, "DownThreshold": 75, "FanSpeed": 95.0 }
+   ]
+  }
+ ]
+}
